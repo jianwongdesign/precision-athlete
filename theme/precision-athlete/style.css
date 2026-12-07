@@ -2,7 +2,7 @@
 Theme Name: Precision Athlete
 Author: Precision Athlete
 Description: A custom performance nutrition storefront for WordPress and WooCommerce.
-Version: 1.4.0
+Version: 1.4.1
 Text Domain: precision-athlete
 */
 @font-face{font-family:Barlow Condensed;src:url(assets/barlow-condensed.ttf) format("truetype");font-weight:800;font-display:swap}
@@ -32,11 +32,13 @@ h3{font-size:clamp(31px,3vw,48px);letter-spacing:-.02em}
 .brand-type{width:146px}
 .main-nav,.main-nav ul{display:flex;align-items:center;gap:clamp(18px,2.75vw,46px)}
 .main-nav ul{padding:0;margin:0;list-style:none}
-.main-nav a,.header-shop,.menu-toggle{font-size:14px;font-weight:650}
+.main-nav a,.menu-toggle{font-size:14px;font-weight:650}
 .main-nav a:hover,.site-foot a:hover{color:var(--orange)}
-.header-shop{display:inline-flex;gap:20px;align-items:center;border:1px solid #77796f;padding:9px 17px}
-.header-shop:hover{border-color:var(--orange)}
-.header-shop span{color:var(--orange);font-size:23px;line-height:1}
+.mast .cart-link{position:relative;display:inline-grid;place-items:center;min-width:52px;height:46px;justify-self:end;border-radius:8px;color:#fff4e7;line-height:1;flex:none}
+.mast .cart-link:hover,.mast .cart-link:focus-visible{background:#2a2824;color:#fff}
+.cart-glyph{display:block;transform:translate(-3px,2px)}
+.cart-badge{position:absolute;top:0;right:0;min-width:21px;height:21px;padding:0 4px;display:grid;place-items:center;border:2px solid #10110f;border-radius:12px;background:var(--orange);color:#161410;font-size:11px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.cart-link-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .menu-toggle{display:none}
 .hero{position:relative;isolation:isolate;background:#10110f;color:#fff;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .hero>.mast,.hero>.discipline{flex:none}
@@ -145,12 +147,12 @@ a:hover .round-arrow{background:var(--orange);border-color:var(--orange);color:v
 .woocommerce .quantity input{min-height:37px}
 @media(max-width:980px){
  .mast-inner{gap:16px;min-height:72px}.brand-type{width:119px}.brand-symbol{width:39px}
- .main-nav{gap:20px}.header-shop{font-size:12px;padding:8px 10px;gap:8px}
+ .main-nav{gap:20px}
  .hero-copy p{max-width:32ch}.hero-scene{left:40%}.hero-photo{background-position:54% 0}.hero-packs{width:55%;right:5%}
 }
 @media(max-width:760px){
- .mast-inner{min-height:65px;flex-wrap:wrap;gap:8px;padding-block:12px}.brand-type{width:118px}.brand-symbol{width:36px}
- .header-shop{display:none}.main-nav{width:100%;flex-wrap:wrap;padding:10px 0}
+ .mast-inner{min-height:65px;flex-wrap:wrap;gap:8px;padding-block:10px}.brand-type{width:118px}.brand-symbol{width:36px}
+ .main-nav{width:100%;flex-wrap:wrap;padding:10px 0}
  .has-menu .menu-toggle{color:white;display:flex;align-items:center;gap:10px;margin-left:auto;padding:8px 2px 8px 12px;background:none;border:0;cursor:pointer}
  .menu-toggle i{width:19px;height:11px;border-block:2px solid var(--orange)}
  .has-menu .main-nav{display:none}
@@ -184,7 +186,7 @@ a:hover .round-arrow{background:var(--orange);border-color:var(--orange);color:v
 .state-low:before,.state-backorder:before{background:linear-gradient(90deg,var(--orange) 50%,transparent 50%)}.state-out:before{background:transparent}
 
 .product-detail .availability{margin:2px 0 14px}
-.header-shop.cart-link{display:inline-block;white-space:nowrap}.header-shop [data-cart-count]{font-size:inherit}
+
 .purchase-page{min-height:54vh}.purchase-page h1{margin-bottom:20px}.purchase-page h2,.purchase-page h3{font-size:clamp(26px,3vw,42px);margin-block:10px 20px}
 .review-note{padding:11px 16px;border-left:3px solid var(--orange);background:#eae6db;margin:0 0 24px}
 .purchase-page input:not([type=checkbox],[type=radio]),.purchase-page select,.purchase-page textarea,.purchase-action input{padding:9px;border:1px solid #888b7f;background:white;color:var(--ink);max-width:100%}
@@ -193,7 +195,7 @@ a:hover .round-arrow{background:var(--orange);border-color:var(--orange);color:v
 .purchase-action .cart{display:flex;align-items:center;gap:10px}.price{font-size:20px;font-weight:650}
 .woocommerce-product-attributes{margin-top:20px;width:100%;border-collapse:collapse}.woocommerce-product-attributes th,.woocommerce-product-attributes td{text-align:left;padding:9px 8px;border-top:1px solid var(--line)}
 .purchase-page #payment{background:#e8e5dd}.purchase-page .woocommerce-checkout-review-order-table{background:#fff}
-@media(max-width:760px){.mast-inner .cart-link{order:0;font-size:13px}.main-nav{order:2}.mast-inner .menu-toggle{order:0}}
+@media(max-width:760px){.main-nav{order:2}.mast-inner .menu-toggle{order:0}}
 .review-columns{display:grid;grid-template-columns:1.2fr 1fr;align-items:start;gap:26px}
 .review-panel{padding:clamp(18px,3vw,38px);border:1px solid var(--line);background:#fdfcf9}
 .review-panel h2{margin-top:0}.review-panel hr{border:0;border-top:1px solid var(--line);margin:26px 0}
@@ -212,7 +214,7 @@ a:hover .round-arrow{background:var(--orange);border-color:var(--orange);color:v
 
 @media(max-width:760px){
  .has-menu .mast-inner{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px}
- .has-menu .mast-inner .cart-link{grid-column:2;grid-row:1}
+ .has-menu .mast-inner .cart-link{grid-column:2;grid-row:1;min-width:46px;height:44px}
  .has-menu .mast-inner .menu-toggle{grid-column:3;grid-row:1;padding:8px 0}
 }
 @media(min-width:541px) and (max-width:719px){

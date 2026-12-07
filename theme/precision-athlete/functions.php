@@ -14,6 +14,16 @@ add_action('wp_enqueue_scripts', function () {
 add_filter('woocommerce_currency_symbol', function ($symbol, $currency) {
     return $currency === 'SGD' ? 'S$' : $symbol;
 }, 10, 2);
+function pa_cart_count_badge() {
+    return sprintf('<span class="cart-badge" data-cart-count>%d</span>', WC()->cart->get_cart_contents_count());
+}
+add_filter('woocommerce_add_to_cart_fragments', function ($fragments) {
+    $fragments['.mast .cart-badge'] = pa_cart_count_badge();
+    return $fragments;
+});
+add_action('wp_enqueue_scripts', function () {
+    if (function_exists('is_cart') && is_cart()) { wp_enqueue_script('wc-cart-fragments'); }
+}, 20);
 function pa_asset($file) { return get_theme_file_uri('assets/' . $file); }
 function pa_shop() { return function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/'); }
 function pa_page($slug) { $p = get_page_by_path($slug); return $p ? get_permalink($p) : home_url('/'.$slug.'/'); }
