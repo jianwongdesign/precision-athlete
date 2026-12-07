@@ -1,4 +1,5 @@
 <?php
+require_once get_theme_file_path('social-preview.php');
 add_action('after_setup_theme', function () {
     add_theme_support('title-tag');
     add_theme_support('post-thumbnails');

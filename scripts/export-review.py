@@ -21,10 +21,12 @@ from bs4 import BeautifulSoup
 parser = argparse.ArgumentParser()
 parser.add_argument("--source", default="http://localhost:8293/")
 parser.add_argument("--cache", type=Path)
+parser.add_argument("--public-url", default="https://jianwongdesign.github.io/precision-athlete/")
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 theme = root / "theme/precision-athlete"
 origin = urlsplit(args.source).netloc
+public_base = args.public_url.rstrip("/") + "/"
 
 def read(path):
     if args.cache:
@@ -99,6 +101,20 @@ def export(build):
             main.append(soup.new_tag("div",attrs={"data-review-screen":screen}))
         if soup.select_one("main form:not([data-demo-form])"):
             raise ValueError(f"Review requires a catalogue page without a live form: {path}")
+        social = {m["property"]: m["content"] for m in soup.head.select('meta[property^="og:"]')}
+        image_path = urlsplit(social["og:image"]).path
+        asset_prefix = "/wp-content/themes/precision-athlete/assets/"
+        if not image_path.startswith(asset_prefix):
+            raise ValueError(f"Unrecognised social image: {image_path}")
+        social["og:image"] = urljoin(public_base, "assets/" + image_path.removeprefix(asset_prefix))
+        social["og:url"] = urljoin(public_base, path.lstrip("/"))
+        if path in screens:
+            social["og:title"] = title
+            social["og:description"] = {
+                "/cart/": "Review the products in your Precision Athlete demo cart.",
+                "/checkout/": "Try the Precision Athlete checkout with a sample order in Singapore dollars.",
+                "/order-confirmation/": "View the confirmation step for a Precision Athlete test order.",
+            }[path]
         soup.head.clear()
         for tag, attrs in [
             ("meta", {"charset": "utf-8"}),
@@ -108,6 +124,9 @@ def export(build):
             ("link", {"rel": "stylesheet", "href": relative("/style.css", path) + "?v=" + css_version}),
         ]:
             soup.head.append(soup.new_tag(tag, attrs=attrs))
+        for key, value in social.items():
+            soup.head.append(soup.new_tag("meta", attrs={"property": key, "content": value}))
+        soup.head.append(soup.new_tag("meta", attrs={"name": "twitter:card", "content": "summary_large_image"}))
         title_tag = soup.new_tag("title")
         title_tag.string = title
         soup.head.append(title_tag)
