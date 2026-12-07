@@ -1,0 +1,45 @@
+name: precision-athlete
+x-wp: &wp
+  WORDPRESS_DB_HOST: database
+  WORDPRESS_DB_NAME: precision_athlete
+  WORDPRESS_DB_USER: precision
+  WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:?Run scripts/local-up.sh}
+services:
+  database:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: precision_athlete
+      MARIADB_USER: precision
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: 'yes'
+    volumes:
+      - data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 4s
+      timeout: 4s
+      retries: 30
+  wordpress:
+    image: wordpress:php8.3-apache
+    depends_on:
+      database:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WP_PORT:-8293}:80"
+    environment: *wp
+    volumes:
+      - wp:/var/www/html
+      - ./theme/precision-athlete:/var/www/html/wp-content/themes/precision-athlete:ro
+  cli:
+    profiles: ["tools"]
+    image: wordpress:cli-php8.3
+    user: "33:33"
+    environment: *wp
+    volumes:
+      - wp:/var/www/html
+      - ./theme/precision-athlete:/var/www/html/wp-content/themes/precision-athlete:ro
+      - ./scripts:/work:ro
+      - ./.local:/local:ro
+volumes:
+  wp:
+  data:

@@ -1,0 +1,1 @@
+<footer class="site-foot"><div class="frame foot-inner"><a class="brand" href="<?php echo esc_url(home_url('/')); ?>"><?php pa_brand(); ?></a><nav aria-label="Footer navigation"><?php pa_nav(); ?></nav><small>© <?php echo esc_html(wp_date('Y')); ?> Precision Athlete</small></div></footer><?php wp_footer(); ?></body></html>
