@@ -3,12 +3,27 @@
 if (!defined('WP_CLI') || !class_exists('WooCommerce')) { return; }
 function pa_seed_page($slug, $title, $content = '', $excerpt = '', $type = 'page') {
     $existing = get_page_by_path($slug, OBJECT, $type);
-    if ($existing) { return $existing->ID; }
-    return wp_insert_post([
+    static $editorial;
+    $editorial ??= require '/work/editorial-copy.php';
+    $revision = $editorial[$slug] ?? null;
+    if ($existing) {
+        if ($revision && !get_post_meta($existing->ID, '_pa_editorial_v2', true)) {
+            $changes = ['ID'=>$existing->ID];
+            if ($existing->post_content === $content) { $changes['post_content'] = $revision['content']; }
+            if ($existing->post_excerpt === $excerpt) { $changes['post_excerpt'] = $revision['excerpt']; }
+            if (count($changes) > 1) { wp_update_post(wp_slash($changes)); }
+            update_post_meta($existing->ID, '_pa_editorial_v2', 1);
+        }
+        return $existing->ID;
+    }
+    $id = wp_insert_post(wp_slash([
         'post_type' => $type, 'post_name' => $slug, 'post_title' => $title,
-        'post_content' => $content, 'post_excerpt' => $excerpt, 'post_status' => 'publish',
-        'comment_status' => 'closed',
-    ], true);
+        'post_content' => $revision['content'] ?? $content, 'post_excerpt' => $revision['excerpt'] ?? $excerpt,
+        'post_status' => 'publish', 'comment_status' => 'closed',
+    ]), true);
+    if (is_wp_error($id)) { WP_CLI::error($id->get_error_message()); }
+    if ($revision) { update_post_meta($id, '_pa_editorial_v2', 1); }
+    return $id;
 }
 $home = pa_seed_page('home', 'Built to perform.', '', 'Pre-workout, whey protein and post-workout nutrition for athletes who put in the work.');
 if (!get_option('precision_review_initialized')) {
@@ -57,3 +72,32 @@ if (!get_option('precision_review_initialized')) {
     foreach ($notes as $note) { wp_set_post_categories(get_page_by_path($note[0],OBJECT,'post')->ID,[$journal]); }
     update_option('precision_review_initialized',1);
 }
+
+$profile_guide = pa_seed_page('reading-a-product-profile', 'Reading a product profile', <<<'HTML'
+<p>A profile brings four sample ratings, a price and a stock indicator into the same view. They answer different questions when you are comparing two products.</p>
+<h2>Read across one row</h2>
+<p>Each meter has five segments. The orange segments match the number on the right. Compare Energy with Energy or Focus with Focus across product pages. The four rows are Strength, Energy, Focus and Recovery.</p>
+<h2>Put the score in context</h2>
+<p>The review uses example ratings to show how the catalogue will work. A four out of five is a position on that example scale. It cannot tell you how much caffeine, protein or any other ingredient is in a serving. Use the ingredient list and nutrition panel for those questions.</p>
+<h2>Read the stock line separately</h2>
+<p>The availability text sits beside the price. In stock means the review cart can accept the item. Low stock identifies a limited sample quantity. Out of stock keeps the product visible for comparison and removes the purchase button.</p>
+HTML
+, 'What the orange segments, numbers and availability indicators tell you when comparing two products.', 'post');
+if (!get_option('pa_profile_guide_categorised')) {
+    $journal = term_exists('Field notes','category') ?: wp_insert_term('Field notes','category');
+    if (!is_wp_error($journal)) {
+        wp_set_post_categories($profile_guide, [(int)$journal['term_id']], true);
+        update_option('pa_profile_guide_categorised', 1);
+    }
+}
+pa_seed_page('customer-care', 'Customer care', <<<'HTML'
+<h2 id="delivery">Shipping &amp; delivery</h2>
+<p>The review checkout shows a sample S$5 delivery fee in the order summary. For launch, we propose Singapore delivery within two to four business days of dispatch. The final delivery area, rates and timings are subject to client confirmation.</p>
+<h2 id="returns">Returns &amp; exchanges</h2>
+<p>For the draft policy, we propose a 14-day window to request a return on an unopened tub. For a damaged or incorrect item, keep the packaging and take a photo of the item and label. The client will confirm eligibility and the return process before sales open.</p>
+<h2 id="order-help">Contact &amp; order help</h2>
+<p>For an order enquiry, have the order number, product name and a short description of the issue ready. Proposed support hours are Monday to Friday, 9am to 6pm Singapore time. The support inbox will be listed here when confirmed.</p>
+<h2 id="preview-privacy">Preview privacy</h2>
+<p>The public review cart keeps your selections in this browser tab. The checkout provides fictional delivery details and simulates payment. You can remove an item in the cart or close the tab to end the session.</p>
+HTML
+, 'Delivery, returns and order support for the Singapore store. The service terms below are drafts for client review.');

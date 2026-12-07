@@ -120,3 +120,13 @@ function pa_card($product) {
         <?php pa_product_profile($product); ?>
     </a></article>
 <?php }
+
+const PA_FOOTER_INTRO = 'Sports nutrition for the early starts, the last sets and the days between. Explore our pre-workout, whey protein and post-workout range.';
+add_action('customize_register', function ($customizer) {
+    $customizer->add_section('pa_footer', ['title'=>'Footer']);
+    $customizer->add_setting('pa_footer_intro', [
+        'default'=>PA_FOOTER_INTRO,
+        'sanitize_callback'=>'sanitize_textarea_field',
+    ]);
+    $customizer->add_control('pa_footer_intro', ['section'=>'pa_footer','label'=>'Brand introduction','type'=>'textarea']);
+});
