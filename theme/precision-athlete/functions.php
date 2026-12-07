@@ -11,6 +11,9 @@ add_action('wp_enqueue_scripts', function () {
     wp_enqueue_style('precision-athlete', get_stylesheet_uri(), [], wp_get_theme()->get('Version'));
     wp_enqueue_script('precision-navigation', pa_asset('navigation.js'), [], '1.0', true);
 });
+add_filter('woocommerce_currency_symbol', function ($symbol, $currency) {
+    return $currency === 'SGD' ? 'S$' : $symbol;
+}, 10, 2);
 function pa_asset($file) { return get_theme_file_uri('assets/' . $file); }
 function pa_shop() { return function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/'); }
 function pa_page($slug) { $p = get_page_by_path($slug); return $p ? get_permalink($p) : home_url('/'.$slug.'/'); }
@@ -37,13 +40,26 @@ function pa_categories() {
     $terms = get_terms(['taxonomy'=>'product_cat','hide_empty'=>true]);
     return is_wp_error($terms) ? [] : $terms;
 }
+function pa_availability($product) {
+    $quantity = $product->get_stock_quantity();
+    if (!$product->is_in_stock()) { return ['out', 'Out of stock']; }
+    if ($product->is_on_backorder(1)) { return ['backorder', 'Available on backorder']; }
+    if ($product->managing_stock() && $quantity !== null && $quantity <= wc_get_low_stock_amount($product)) {
+        return ['low', 'Low stock'];
+    }
+    return ['in', 'In stock'];
+}
+function pa_stock_label($product) {
+    [$state, $label] = pa_availability($product);
+    printf('<span class="availability state-%s">%s</span>', esc_attr($state), esc_html($label . (get_option('pa_checkout_review') ? ' (demo)' : '')));
+}
 function pa_card($product) {
     if (!$product || !$product->is_visible()) { return; }
     $terms = get_the_terms($product->get_id(),'product_cat');
     $category = $terms && !is_wp_error($terms) ? $terms[0]->name : 'Nutrition'; ?>
     <article class="product-card"><a href="<?php echo esc_url($product->get_permalink()); ?>">
-        <div class="pack-stage">
+        <div class="pack-stage"><?php pa_stock_label($product); ?>
         <?php echo $product->get_image('medium_large', ['class'=>'pack-photo','loading'=>'lazy']); ?></div>
-        <div class="card-foot"><div><h3><?php echo esc_html($product->get_name()); ?></h3><p><?php echo wp_kses_post($product->get_price_html() ?: $category); ?></p></div><span class="round-arrow" aria-hidden="true">↗</span></div>
+        <div class="card-foot"><div><h3><?php echo esc_html($product->get_name()); ?></h3><p><?php echo esc_html($category); if ($product->get_price_html()) { echo " · " . (get_option("pa_checkout_review") ? "Demo " : "") . wp_kses_post($product->get_price_html()); } ?></p></div><span class="round-arrow" aria-hidden="true">↗</span></div>
     </a></article>
 <?php }

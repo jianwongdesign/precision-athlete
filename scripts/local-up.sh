@@ -30,4 +30,5 @@ wp plugin activate woocommerce
 wp theme activate precision-athlete
 wp rewrite structure '/%postname%/' --hard
 wp eval-file /work/seed.php
+wp eval-file /work/checkout-review.php
 echo "Local storefront: $url"

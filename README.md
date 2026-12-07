@@ -2,7 +2,7 @@
 
 [Review the storefront](https://jianwongdesign.github.io/precision-athlete/)
 
-A custom WordPress theme and WooCommerce catalogue built from the supplied Precision Athlete identity and concept artwork. GitHub Pages serves a static copy of the catalogue. The local WordPress installation is the editable source.
+A custom WordPress theme and WooCommerce catalogue built from the supplied Precision Athlete identity and concept artwork. GitHub Pages serves the catalogue and a browser-only cart, checkout and order confirmation for client review. The local WordPress installation is the editable source.
 
 ## Run WordPress
 
@@ -17,7 +17,13 @@ The installer sets up an isolated database, installs WooCommerce, activates the 
 - **Pages** contains Our approach and the Field notes introduction. **Posts** in the Field notes category populate the journal.
 - **Appearance → Menus** can assign a custom header menu.
 
-The three product names and pack visuals come from the supplied concept. Prices, specifications, shipping terms and payment methods await client confirmation. The demo products have no price and cannot be ordered. Before a sales launch, configure WooCommerce for the store's market and replace the concept visuals with approved pack shots.
+The store uses SGD. The sample catalogue demonstrates in-stock, low-stock and sold-out products. Edit quantity, the low-stock threshold and backorders under **Products → Inventory**. Edit product type and training routine under **Attributes**.
+
+## Checkout review
+
+[Open the checkout preview](https://jianwongdesign.github.io/precision-athlete/checkout/). Add a product or use the sample shopper button on the empty checkout. The public preview keeps the cart in the browser tab and uses fictional delivery details. Prices, quantities and the S$5 delivery fee are review examples.
+
+Local WordPress uses native WooCommerce cart and checkout pages. A guest can submit a test order using the offline gateway labelled **Test payment**. WooCommerce records it on hold and updates inventory. The local container has no configured mail transport. Before accepting live orders, confirm the real catalogue and shipping rates, configure the merchant’s payment service and transactional email, and replace the review settings on the production host.
 
 ## Refresh the review
 

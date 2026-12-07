@@ -2,9 +2,11 @@
 
 Usage: python3 scripts/export-review.py [--cache .local/snapshot]
 Optional cache mirrors the source URL paths, with index.html for pages.
-Requires beautifulsoup4. The seed catalogue has no transactional controls.
+Requires beautifulsoup4. The public checkout simulates the local review catalogue.
 """
 import argparse
+import json
+from decimal import Decimal
 import posixpath
 import shutil
 from collections import deque
@@ -37,18 +39,63 @@ def relative(target, page):
 def export(build):
     shutil.copytree(theme / "assets", build / "assets")
     shutil.copy(theme / "style.css", build / "style.css")
-    queue = deque(["/"])
+    shutil.copy(root / "scripts/review/commerce.js", build / "assets")
+    catalogue = {}
+    currency = None
+    delivery = None
+    screens = {"/cart/": ("Cart", "cart"), "/checkout/": ("Checkout", "checkout"), "/order-confirmation/": ("Order confirmation", "confirmation")}
+    queue = deque(["/", *screens])
     seen = set()
     while queue:
         path = queue.popleft()
         if path in seen:
             continue
         seen.add(path)
-        soup = BeautifulSoup(read(path), "html.parser")
+        soup = BeautifulSoup(read("/cart/" if path in screens else path), "html.parser")
         title = soup.title.get_text()
         for element in soup.select("script, link, style, noscript"):
             element.decompose()
-        if soup.select_one("main form"):
+        item = soup.select_one(".purchase-action[data-product]")
+        if item:
+            image = urlsplit(soup.select_one(".detail-gallery img")["src"]).path
+            cap = int(item["data-max"])
+            currency = item["data-currency"]
+            available = item["data-available"] == "yes"
+            catalogue[item["data-product"]] = {
+                "name": soup.select_one("main h1").get_text(strip=True),
+                "url": path.lstrip("/"), "image": image.replace("/wp-content/uploads/", "media/"),
+                "price": int(Decimal(item["data-price"]) * 100), "available": available,
+                "max": cap if cap >= 0 else 9999,
+            }
+            item.clear()
+            if available:
+                form = soup.new_tag("form", attrs={"class":"cart", "data-demo-form":""})
+                label = soup.new_tag("label", attrs={"class":"quantity"})
+                label.string = "Quantity "
+                label.append(soup.new_tag("input", attrs={"type":"number","min":"1","max":str(catalogue[item["data-product"]]["max"]),"value":"1","name":"quantity","required":""}))
+                form.append(label)
+                button = soup.new_tag("button", attrs={"type":"submit","class":"review-button","disabled":""})
+                button.string = "Add to cart"
+                form.append(button)
+                item.append(form)
+                item.append(soup.new_tag("p",attrs={"role":"status"}))
+        if path in screens:
+            heading, screen = screens[path]
+            title = heading + " – Precision Athlete"
+            main = soup.select_one(".purchase-page")
+            delivery = int(Decimal(main["data-demo-delivery"]) * 100)
+            main.clear()
+            back = soup.new_tag("a", href=urljoin(args.source, "shop/"), attrs={"class":"back"})
+            back.string = "← Continue shopping"
+            main.append(back)
+            h1 = soup.new_tag("h1")
+            h1.string = heading
+            main.append(h1)
+            note = soup.new_tag("p", attrs={"class":"review-note"})
+            note.string = "Store preview · Sample prices and stock. Test orders only."
+            main.append(note)
+            main.append(soup.new_tag("div",attrs={"data-review-screen":screen}))
+        if soup.select_one("main form:not([data-demo-form])"):
             raise ValueError(f"Review requires a catalogue page without a live form: {path}")
         soup.head.clear()
         for tag, attrs in [
@@ -88,13 +135,17 @@ def export(build):
             img["src"] = relative(dest, path)
             for attr in ["srcset", "sizes"]:
                 img.attrs.pop(attr, None)
-        script = soup.new_tag("script", src=relative("/assets/navigation.js", path))
-        soup.body.append(script)
+        for asset in ["navigation.js", "catalogue.js", "commerce.js"]:
+            soup.body.append(soup.new_tag("script", src=relative("/assets/" + asset, path)))
         for comment in soup.find_all(string=lambda s: type(s).__name__ == "Comment"):
             comment.extract()
         file = build / path.strip("/") / "index.html"
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(str(soup), encoding="utf-8")
+    if not catalogue or not currency or delivery is None:
+        raise ValueError("Missing WooCommerce review data")
+    data = {"products":catalogue, "currency":currency, "delivery":delivery}
+    (build / "assets/catalogue.js").write_text("window.precisionReview = " + json.dumps(data) + ";\n")
     (build / ".nojekyll").touch()
     print(f"Exported {len(seen)} linked pages.")
 
