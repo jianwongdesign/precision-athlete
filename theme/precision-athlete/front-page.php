@@ -7,6 +7,6 @@
 </div></div></section>
 <div class="discipline"><div class="frame discipline-inner"><span>Fuel</span><i>/</i><span>Perform</span><i>/</i><span>Recover</span><i>/</i><span>Live longer</span></div></div>
 <section class="section frame" id="lineup"><div class="section-head"><div><h2>The lineup<span class="orange">.</span></h2></div><a class="text-link" href="<?php echo esc_url(pa_shop()); ?>">Explore all products <?php pa_arrow(true); ?></a></div>
-<div class="product-grid"><?php if (function_exists('wc_get_products')) { foreach (wc_get_products(['status'=>'publish','visibility'=>'visible','limit'=>3,'orderby'=>'menu_order','order'=>'ASC']) as $item) { pa_card($item); } } ?></div></section>
+<?php pa_sample_note(); ?><div class="product-grid"><?php if (function_exists('wc_get_products')) { foreach (wc_get_products(['status'=>'publish','visibility'=>'visible','limit'=>3,'orderby'=>'menu_order','order'=>'ASC']) as $item) { pa_card($item); } } ?></div></section>
 <?php if (trim(get_the_content())): ?><section class="frame prose"><?php the_content(); ?></section><?php endif; ?>
 <section class="field-band"><div class="frame field-layout"><div><h2>Field notes<span class="orange">.</span></h2></div><?php pa_note_cards(); ?></div></section></main><?php get_footer(); ?>

@@ -9,6 +9,13 @@ if (!get_option('pa_review_market_sgd')) {
     update_option('woocommerce_default_country', 'SG');
     update_option('pa_review_market_sgd', 1);
 }
+if (!get_option('pa_review_strength_seeded')) {
+    foreach (['pre-xion'=>4, 'iso-flexion'=>3, 'pro-glyxion'=>2] as $slug=>$rating) {
+        $post = get_page_by_path($slug, OBJECT, 'product');
+        if ($post) { add_post_meta($post->ID, '_pa_strength', $rating, true); }
+    }
+    update_option('pa_review_strength_seeded', 1);
+}
 if (get_option('pa_checkout_review')) { return; }
 $fixtures = [
     'pre-xion' => [39, 3, 'Pre-workout', 'Before training'],

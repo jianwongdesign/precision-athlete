@@ -51,15 +51,53 @@ function pa_availability($product) {
 }
 function pa_stock_label($product) {
     [$state, $label] = pa_availability($product);
-    printf('<span class="availability state-%s">%s</span>', esc_attr($state), esc_html($label . (get_option('pa_checkout_review') ? ' (demo)' : '')));
+    printf('<span class="availability state-%s">%s</span>', esc_attr($state), esc_html($label));
+}
+// The empty option lets editors withdraw a rating until product data is confirmed.
+add_action('woocommerce_product_options_general_product_data', function () {
+    woocommerce_wp_select([
+        'id' => '_pa_strength',
+        'label' => 'Strength rating',
+        'options' => ['' => 'Hide meter', 1 => '1 / 5', 2 => '2 / 5', 3 => '3 / 5', 4 => '4 / 5', 5 => '5 / 5'],
+        'description' => 'Displayed on the shop card and product page.',
+        'desc_tip' => true,
+    ]);
+});
+add_action('woocommerce_admin_process_product_object', function ($product) {
+    if (!isset($_POST['_pa_strength'])) { return; }
+    $rating = wp_unslash($_POST['_pa_strength']);
+    if ($rating === '') {
+        $product->delete_meta_data('_pa_strength');
+    } elseif (is_string($rating) && in_array($rating, ['1','2','3','4','5'], true)) {
+        $product->update_meta_data('_pa_strength', (int)$rating);
+    }
+});
+function pa_strength($product) {
+    $rating = (int)$product->get_meta('_pa_strength');
+    if ($rating < 1 || $rating > 5) { return; }
+    $label = get_option('pa_checkout_review') ? 'Sample strength rating' : 'Strength rating';
+    ?>
+    <div class="strength-meter" role="meter" aria-label="<?php echo esc_attr($label); ?>" aria-valuemin="0" aria-valuemax="5" aria-valuenow="<?php echo (int)$rating; ?>" aria-valuetext="<?php echo esc_attr("$rating out of 5"); ?>">
+        <span class="strength-label" aria-hidden="true">Strength</span>
+        <span class="strength-scale" aria-hidden="true"><?php for ($i = 1; $i <= 5; $i++): ?><i<?php if ($i <= $rating) echo ' class="filled"'; ?>></i><?php endfor; ?></span>
+        <span class="strength-value" aria-hidden="true"><?php echo (int)$rating; ?><span> / 5</span></span>
+    </div>
+<?php }
+function pa_sample_note() {
+    if (get_option('pa_checkout_review')) {
+        echo '<p class="sample-note">Strength ratings, prices and stock levels are sample values.</p>';
+    }
 }
 function pa_card($product) {
     if (!$product || !$product->is_visible()) { return; }
     $terms = get_the_terms($product->get_id(),'product_cat');
     $category = $terms && !is_wp_error($terms) ? $terms[0]->name : 'Nutrition'; ?>
     <article class="product-card"><a href="<?php echo esc_url($product->get_permalink()); ?>">
-        <div class="pack-stage"><?php pa_stock_label($product); ?>
-        <?php echo $product->get_image('medium_large', ['class'=>'pack-photo','loading'=>'lazy']); ?></div>
-        <div class="card-foot"><div><h3><?php echo esc_html($product->get_name()); ?></h3><p><?php echo esc_html($category); if ($product->get_price_html()) { echo " · " . (get_option("pa_checkout_review") ? "Demo " : "") . wp_kses_post($product->get_price_html()); } ?></p></div><span class="round-arrow" aria-hidden="true">↗</span></div>
+        <div class="pack-stage"><?php echo $product->get_image('medium_large', ['class'=>'pack-photo','loading'=>'lazy']); ?></div>
+        <?php pa_strength($product); ?>
+        <div class="card-info">
+            <div class="card-heading"><h3><?php echo esc_html($product->get_name()); ?></h3><span class="product-price"><?php echo wp_kses_post($product->get_price_html()); ?></span></div>
+            <div class="card-meta"><span><?php echo esc_html($category); ?></span><?php pa_stock_label($product); ?></div>
+        </div>
     </a></article>
 <?php }

@@ -17,7 +17,7 @@ The installer sets up an isolated database, installs WooCommerce, activates the 
 - **Pages** contains Our approach and the Field notes introduction. **Posts** in the Field notes category populate the journal.
 - **Appearance → Menus** can assign a custom header menu.
 
-The store uses SGD. The sample catalogue demonstrates in-stock, low-stock and sold-out products. Edit quantity, the low-stock threshold and backorders under **Products → Inventory**. Edit product type and training routine under **Attributes**.
+The store uses SGD. The sample catalogue demonstrates in-stock, low-stock and sold-out products. Edit quantity, the low-stock threshold and backorders under **Products → Inventory**. Edit the five-segment strength meter under **Product data → General → Strength rating**. Choose **Hide meter** to withdraw it. The seeded scores are illustrative. Edit product type and training routine under **Attributes**.
 
 ## Checkout review
 
