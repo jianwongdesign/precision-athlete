@@ -68,3 +68,68 @@ add_action('woocommerce_before_checkout_form', function () {
         echo '<p class="review-note">Spend S$30 on products to earn S$10 for your next test order. Already have credit? Enter your code in the coupon field. Orders using a coupon do not earn credit.</p>';
     }
 }, 5);
+
+add_action('woocommerce_created_customer', function ($customer_id) {
+    if (pa_credit_demo_enabled()) {
+        add_user_meta($customer_id, '_pa_club_welcome', 1, true);
+    }
+});
+
+function pa_welcome_coupon($customer_id) {
+    if (!$customer_id || !get_user_meta($customer_id, '_pa_club_welcome', true)) { return null; }
+    $id = get_user_meta($customer_id, '_pa_welcome_coupon', true);
+    if ($id) { return get_post_status($id) === 'publish' ? new WC_Coupon($id) : null; }
+    $code = 'club-' . substr(hash_hmac('sha256', (string) $customer_id, wp_salt()), 0, 16);
+    $lock = 'pa_welcome_issue_' . $customer_id;
+    if (!add_option($lock, 1, '', false)) { return null; }
+    try {
+        $coupon = new WC_Coupon($code);
+        if (!$coupon->get_id()) {
+            $coupon->set_code($code);
+            $coupon->set_discount_type('fixed_cart');
+            $coupon->set_amount(5);
+            $coupon->set_minimum_amount(30);
+            $coupon->set_usage_limit(1);
+            $coupon->set_individual_use(true);
+            $coupon->update_meta_data('_pa_club_member', $customer_id);
+            $coupon->save();
+        }
+        update_user_meta($customer_id, '_pa_welcome_coupon', $coupon->get_id());
+        return $coupon;
+    } finally {
+        delete_option($lock);
+    }
+}
+
+add_filter('woocommerce_coupon_is_valid', function ($valid, $coupon) {
+    $member = (int) $coupon->get_meta('_pa_club_member');
+    return $member ? $valid && pa_credit_demo_enabled() && $member === get_current_user_id() : $valid;
+}, 10, 2);
+
+function pa_club_panel() {
+    if (!function_exists('WC') || !pa_credit_demo_enabled()) { return; }
+    $customer_id = get_current_user_id();
+    $coupon = pa_welcome_coupon($customer_id);
+    $points = $coupon && !$coupon->get_usage_count() ? 50 : 0;
+    ?>
+    <section class="credit-card"><img src="<?php echo esc_url(pa_asset('emblem.png')); ?>" alt="">
+        <h2><?php echo $customer_id ? 'Your Athlete Club points' : 'Athlete Club welcome bonus'; ?></h2>
+        <strong><?php echo $customer_id ? esc_html($points) : '50'; ?> pts</strong>
+        <?php if (!$customer_id): ?>
+            <p>Join Athlete Club for 50 points worth S$5 on a test order of S$30 or more in products.</p>
+            <a class="button" href="<?php echo esc_url(wc_get_page_permalink('myaccount') . '#register'); ?>">Sign up for 50 points</a>
+        <?php elseif ($points): ?>
+            <p>Enter <b><?php echo esc_html($coupon->get_code()); ?></b> in the checkout coupon field to use your 50 points for S$5 off. Spend at least S$30 in products and use one reward per order.</p>
+            <a class="button" href="<?php echo esc_url(pa_shop()); ?>">Shop the range</a>
+        <?php else: ?>
+            <p>You can earn S$10 store credit on a qualifying test order.</p>
+        <?php endif; ?>
+    </section>
+    <?php
+}
+add_action('woocommerce_account_dashboard', 'pa_club_panel');
+add_action('woocommerce_register_form_start', function () {
+    if (pa_credit_demo_enabled()) {
+        echo '<p id="register">Join Athlete Club and get 50 welcome points worth S$5 on a qualifying order.</p>';
+    }
+});

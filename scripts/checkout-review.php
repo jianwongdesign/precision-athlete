@@ -29,6 +29,11 @@ if (!get_option('pa_review_profile_seeded')) {
     }
     update_option('pa_review_profile_seeded', 1);
 }
+if (!get_option('pa_club_registration_seeded')) {
+    update_option('woocommerce_enable_myaccount_registration', 'yes');
+    update_option('woocommerce_registration_generate_password', 'no');
+    update_option('pa_club_registration_seeded', 1);
+}
 if (get_option('pa_checkout_review')) { return; }
 $fixtures = [
     'pre-xion' => [39, 3, 'Pre-workout', 'Before training'],

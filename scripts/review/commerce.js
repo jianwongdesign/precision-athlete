@@ -9,7 +9,9 @@
   const walletKey = 'precision-athlete.review.credit.v1';
   const reward = 1000;
   const minimum = 3000;
-  let applyCredit = false;
+  const welcomePoints = 50;
+  const welcomeValue = 500;
+  let selectedReward = '';
   const screen = document.querySelector('[data-review-screen]');
   const item = document.querySelector('[data-product]');
   const load = name => {
@@ -52,10 +54,13 @@
     const state = load(walletKey);
     return Number.isSafeInteger(state.balance) && state.balance >= 0 ? state : {balance: 0};
   }
-  function totals(lines, useCredit = false) {
+  function totals(lines, choice = '') {
     const subtotal = lines.reduce((amount, row) => amount + row.total, 0);
-    const credit = useCredit && subtotal >= minimum ? Math.min(wallet().balance, reward) : 0;
-    return {subtotal, delivery, credit, total: subtotal + delivery - credit};
+    const {balance, points} = wallet();
+    const eligible = subtotal >= minimum;
+    const credit = eligible && choice === 'credit' && balance >= reward ? reward : 0;
+    const pointsValue = eligible && choice === 'points' && points >= welcomePoints ? welcomeValue : 0;
+    return {subtotal, delivery, credit, pointsValue, total: subtotal + delivery - credit - pointsValue};
   }
   function summary(lines, amounts) {
     const panel = elem('section', '', 'review-panel totals');
@@ -63,6 +68,7 @@
     const rows = lines.map(row => [row.name + ' × ' + row.qty, row.total]);
     rows.push(['Subtotal', amounts.subtotal], ['Sample delivery', amounts.delivery]);
     if (amounts.credit) rows.push(['Store credit', -amounts.credit]);
+    if (amounts.pointsValue) rows.push(['50 welcome points', -amounts.pointsValue]);
     rows.push(['Total', amounts.total]);
     for (const [name, value] of rows) {
       const row = elem('div', '', 'money-row');
@@ -81,26 +87,52 @@
       location.href = new URL('checkout/', root);
     }, 'button hot');
   }
-  function creditCard(amount, label) {
+  function creditCard(value, label) {
     const card = elem('section', '', 'credit-card');
     const mark = elem('img');
     mark.src = new URL('assets/emblem.png', root);
     mark.alt = '';
-    card.append(mark, elem('h2', label), elem('strong', money(amount)));
+    card.append(mark, elem('h2', label), elem('strong', value));
     return card;
   }
   function renderWallet() {
-    const {balance} = wallet();
+    const {member, points = 0, balance} = wallet();
     const layout = elem('div', '', 'review-columns credit-layout');
-    const card = creditCard(balance, 'Available store credit');
+    const card = creditCard(member ? points + ' pts' : '50 pts', member ? 'Your Athlete Club points' : 'Athlete Club welcome bonus');
+    card.id = 'athlete-club';
+    card.append(elem('p', member ? 'Store credit balance: ' + money(balance) : 'Join once to collect your welcome points.'));
     const guide = elem('section', '', 'review-panel credit-guide');
-    guide.append(elem('h2', 'Earn S$10 for your next order'),
-      elem('p', 'Spend S$30 or more on products in a test order. Your confirmation shows the S$10 you earned.'),
-      elem('p', 'At your next checkout with S$30 or more in products, apply S$10 before placing the order. Orders using credit do not earn more credit.'),
-      sampleCheckout(balance ? 'Try a redemption order' : 'Start a sample order'));
-    card.append(elem('p', 'Demo balance for this browser tab.'));
+    if (member) {
+      guide.append(elem('h2', points ? 'Your S$5 reward is ready' : 'Welcome points redeemed'),
+        elem('p', points ? 'Choose “Use 50 points for S$5 off” at checkout on an order of S$30 or more in products.' : 'You can still earn S$10 store credit on a qualifying order.'),
+        sampleCheckout('Start a sample order'));
+    } else {
+      guide.append(elem('h2', 'Join Athlete Club'), elem('p', 'Get 50 points worth S$5 on a basket of S$30 or more in products.'));
+      const form = elem('form', '', 'club-signup');
+      const label = elem('label', 'Demo email');
+      const email = elem('input');
+      email.type = 'email'; email.value = 'shopper@example.invalid'; email.required = true;
+      label.append(email);
+      const submit = elem('button', 'Sign up for 50 points', 'button hot');
+      submit.type = 'submit';
+      form.append(label, elem('p', 'Use the sample email. This demo stays in this tab.'), submit);
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const current = wallet();
+        if (!current.member) sessionStorage.setItem(walletKey, JSON.stringify({...current, member: true, points: welcomePoints}));
+        render();
+        const heading = screen.querySelector('.credit-guide h2');
+        heading.tabIndex = -1; heading.focus();
+      });
+      guide.append(form);
+    }
     layout.append(card, guide);
-    screen.append(layout);
+    const orderGuide = elem('section', '', 'review-panel credit-guide order-credit');
+    orderGuide.append(elem('h2', 'Earn S$10 for your next order'),
+      elem('p', 'Spend S$30 or more on products without redeeming a reward. Apply your S$10 store credit on a later qualifying order. Use one reward per checkout.'),
+      elem('p', 'Available store credit: ' + money(balance)),
+      sampleCheckout(balance ? 'Try a redemption order' : 'Try the store credit demo'));
+    screen.append(layout, orderGuide);
   }
   function render() {
     if (!screen) return;
@@ -113,9 +145,15 @@
       if (Array.isArray(receipt.lines) && receipt.amounts) {
         screen.append(elem('p', 'Test order received. No payment was collected.', 'review-note'));
         if (receipt.earned || receipt.amounts.credit) {
-          const card = creditCard(receipt.earned || receipt.amounts.credit, receipt.earned ? 'You earned store credit' : 'Store credit redeemed');
+          const card = creditCard(money(receipt.earned || receipt.amounts.credit), receipt.earned ? 'You earned store credit' : 'Store credit redeemed');
           card.append(elem('p', 'Available balance: ' + money(wallet().balance)));
           card.append(receipt.earned ? sampleCheckout('Try a redemption order') : link('View store credit', 'store-credit/'));
+          screen.append(card);
+        }
+        if (receipt.amounts.pointsValue) {
+          const card = creditCard('50 pts', 'Welcome points redeemed');
+          card.append(elem('p', 'You saved S$5 on this order. Your points balance is ' + wallet().points + '.'),
+            link('View Athlete Club', 'store-credit/'));
           screen.append(card);
         }
         screen.append(summary(receipt.lines, receipt.amounts), link('Continue shopping', 'shop/'));
@@ -134,7 +172,7 @@
       screen.append(panel);
       return;
     }
-    const amounts = totals(lines, view === 'checkout' && applyCredit);
+    const amounts = totals(lines, view === 'checkout' ? selectedReward : '');
     const columns = elem('div', '', 'review-columns');
     const panel = elem('section', '', 'review-panel');
     const sum = summary(lines, amounts);
@@ -166,29 +204,37 @@
       sum.append(link('Continue to checkout','checkout/'));
     } else {
       panel.append(elem('h2','Delivery details'),elem('p','Demo Shopper'),elem('p','12 Example Road, Singapore 018956'),elem('p','shopper@example.invalid'),elem('hr'),elem('h2','Payment'),elem('strong','Test payment'),elem('p','Use the sample details above to place a test order. No card is required.'));
-      panel.append(elem('hr'), elem('h2', 'Store credit'));
-      const {balance} = wallet();
-      if (balance >= reward && amounts.subtotal >= minimum) {
-        const label = elem('label', '', 'credit-choice');
-        const box = elem('input');
-        box.type = 'checkbox';
-        box.checked = applyCredit;
-        box.addEventListener('change', () => {
-          applyCredit = box.checked;
-          render();
-          screen.querySelector('.credit-choice input').focus();
-        });
-        label.append(box, elem('span', 'Apply S$10 store credit'));
-        panel.append(label, elem('p', money(balance) + ' available. Redeem one S$10 reward per order.'));
+      panel.append(elem('hr'), elem('h2', 'Rewards'));
+      const state = wallet();
+      const choices = [];
+      if (state.points >= welcomePoints) choices.push(['points', 'Use 50 points for S$5 off']);
+      if (state.balance >= reward) choices.push(['credit', 'Apply S$10 store credit']);
+      if (amounts.subtotal >= minimum && choices.length) {
+        panel.append(elem('p', 'Choose one reward, or save it for later.'));
+        choices.push(['', 'Save my rewards']);
+        for (const [value, text] of choices) {
+          const label = elem('label', '', 'credit-choice');
+          const input = elem('input');
+          input.type = 'radio'; input.name = 'reward'; input.value = value; input.checked = selectedReward === value;
+          input.addEventListener('change', () => {
+            selectedReward = value;
+            render();
+            screen.querySelector('input[name="reward"][value="' + value + '"]').focus();
+          });
+          label.append(input, elem('span', text));
+          panel.append(label);
+        }
       } else {
-        panel.append(elem('p', amounts.subtotal >= minimum ? 'Place this test order to earn S$10 toward your next order.' : 'Spend S$30 on products to earn or redeem S$10.'));
+        panel.append(elem('p', amounts.subtotal >= minimum ? 'Place this test order to earn S$10 toward your next order.' : 'Rewards apply to orders of S$30 or more in products.'));
       }
+      if (!state.member) panel.append(link('Join Athlete Club for 50 points', 'store-credit/'));
       sum.setAttribute('aria-live', 'polite');
       sum.append(button('Place test order', () => {
         if (!sessionStorage.getItem(key)) return;
-        const earned = !amounts.credit && amounts.subtotal >= minimum ? reward : 0;
+        const earned = !amounts.credit && !amounts.pointsValue && amounts.subtotal >= minimum ? reward : 0;
         const receipt = {lines, amounts, earned};
-        sessionStorage.setItem(walletKey, JSON.stringify({balance: balance - amounts.credit + earned, receipt}));
+        sessionStorage.setItem(walletKey, JSON.stringify({...state, balance: state.balance - amounts.credit + earned,
+          points: (state.points || 0) - (amounts.pointsValue ? welcomePoints : 0), receipt}));
         sessionStorage.removeItem(key);
         location.href = new URL('order-confirmation/',root);
       }));

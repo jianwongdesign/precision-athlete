@@ -37,7 +37,7 @@ $care_url = $care && $care->post_status === 'publish' ? get_permalink($care) : '
             <?php foreach (['our-approach','field-notes','store-credit'] as $slug):
                 $page = get_page_by_path($slug);
                 if ($page && $page->post_status === 'publish'): ?>
-            <a href="<?php echo esc_url(get_permalink($page)); ?>"><?php echo esc_html($page->post_title); ?></a>
+            <a href="<?php echo esc_url(get_permalink($page)); ?>"><?php echo esc_html($slug === 'store-credit' ? 'Athlete Club rewards' : $page->post_title); ?></a>
                 <?php endif; endforeach; ?>
             <?php if (function_exists('wc_get_cart_url')): ?><a href="<?php echo esc_url(wc_get_cart_url()); ?>">Your cart</a><?php endif; ?>
         </nav>

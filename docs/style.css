@@ -2,7 +2,7 @@
 Theme Name: Precision Athlete
 Author: Precision Athlete
 Description: A custom performance nutrition storefront for WordPress and WooCommerce.
-Version: 1.5.0
+Version: 1.5.1
 Text Domain: precision-athlete
 */
 @font-face{font-family:Barlow Condensed;src:url(assets/barlow-condensed.ttf) format("truetype");font-weight:800;font-display:swap}
@@ -327,3 +327,7 @@ a:hover .round-arrow{background:var(--orange);border-color:var(--orange);color:v
 [data-review-screen=confirmation]>.credit-card{margin-bottom:20px}
 .credit-choice{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:700;cursor:pointer}
 .credit-choice input{width:20px;height:20px;flex:none}
+
+.club-signup label{display:grid;gap:6px;font-weight:650}.club-signup input{width:100%}
+.club-signup p{margin-top:8px}.credit-guide .club-signup button{margin-top:4px}
+.order-credit{margin-top:24px}.credit-guide .button{cursor:pointer}

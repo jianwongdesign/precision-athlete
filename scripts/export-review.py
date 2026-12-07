@@ -48,7 +48,7 @@ def export(build):
     catalogue = {}
     currency = None
     delivery = None
-    screens = {"/store-credit/": ("Store credit", "credit"), "/cart/": ("Cart", "cart"), "/checkout/": ("Checkout", "checkout"), "/order-confirmation/": ("Order confirmation", "confirmation")}
+    screens = {"/store-credit/": ("Athlete Club rewards", "credit"), "/cart/": ("Cart", "cart"), "/checkout/": ("Checkout", "checkout"), "/order-confirmation/": ("Order confirmation", "confirmation")}
     queue = deque(["/", *screens])
     seen = set()
     while queue:
@@ -112,7 +112,7 @@ def export(build):
         if path in screens:
             social["og:title"] = title
             social["og:description"] = {
-                "/store-credit/": "Earn S$10 on a sample order and redeem it at your next Precision Athlete checkout.",
+                "/store-credit/": "Join Athlete Club for 50 welcome points. Try redeeming points and earning store credit on a sample order.",
                 "/cart/": "Review the products in your Precision Athlete demo cart.",
                 "/checkout/": "Try the Precision Athlete checkout with a sample order in Singapore dollars.",
                 "/order-confirmation/": "View the confirmation step for a Precision Athlete test order.",
