@@ -3,10 +3,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 if command -v docker-compose >/dev/null; then compose=(docker-compose); else compose=(docker compose); fi
 if [[ ! -e .env ]]; then
-  ( umask 077
-    echo "DB_PASSWORD=$(openssl rand -hex 24)"
-    echo "WP_ADMIN_PASSWORD=$(openssl rand -hex 24)"
-  ) > .env
+  (
+    umask 077
+    {
+      echo "DB_PASSWORD=$(openssl rand -hex 24)"
+      echo "WP_ADMIN_PASSWORD=$(openssl rand -hex 24)"
+    } > .env
+  )
 fi
 source .env
 mkdir -p .local
