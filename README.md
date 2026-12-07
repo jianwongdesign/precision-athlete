@@ -26,6 +26,12 @@ The store uses SGD. The sample catalogue demonstrates in-stock, low-stock and so
 
 Local WordPress uses native WooCommerce cart and checkout pages. A guest can submit a test order using the offline gateway labelled **Test payment**. WooCommerce records it on hold and updates inventory. The local container has no configured mail transport. Before accepting live orders, confirm the real catalogue and shipping rates, configure the merchant’s payment service and transactional email, and replace the review settings on the production host.
 
+## Store credit demo
+
+[Try store credit](https://jianwongdesign.github.io/precision-athlete/store-credit/). A test order with at least S$30 of merchandise earns S$10 for a later qualifying order. Delivery is excluded. Redeem one reward per order. Orders using credit do not earn another reward.
+
+On GitHub Pages the balance starts at zero and stays in the current browser tab. The thank-you page offers a second sample order. Apply the credit at checkout to see the revised total. In local WooCommerce the confirmation provides a single-use coupon linked to the test billing email. Use that email again when redeeming. Local issuance is limited to the SGD review store and its offline test gateway.
+
 ## Refresh the review
 
 Run `python3 -m pip install beautifulsoup4` in a Python environment, then `python3 scripts/export-review.py` while the local site is running. The exporter follows public catalogue links, copies product images, and writes relative URLs to `docs/`. Publish that directory using GitHub Pages from the main branch. The editor, database and credentials stay local.

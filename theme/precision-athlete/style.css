@@ -2,7 +2,7 @@
 Theme Name: Precision Athlete
 Author: Precision Athlete
 Description: A custom performance nutrition storefront for WordPress and WooCommerce.
-Version: 1.4.1
+Version: 1.5.0
 Text Domain: precision-athlete
 */
 @font-face{font-family:Barlow Condensed;src:url(assets/barlow-condensed.ttf) format("truetype");font-weight:800;font-display:swap}
@@ -317,3 +317,13 @@ a:hover .round-arrow{background:var(--orange);border-color:var(--orange);color:v
  .footer-service-grid a:last-child{border:0;padding-bottom:0}
  .footer-service-grid p{max-width:48ch;margin-top:5px}
 }
+
+.credit-card{position:relative;isolation:isolate;overflow:hidden;background:#151612;color:#fff;padding:clamp(24px,4vw,56px);border-left:5px solid var(--orange)}
+.credit-card img{position:absolute;z-index:-1;width:60%;height:140%;right:-14%;top:-16%;object-fit:contain;opacity:.09;transform:rotate(-10deg)}
+.purchase-page .credit-card h2,.credit-card h2{font:650 18px/1.35 "DM Sans",sans-serif;text-transform:none;margin:0}
+.credit-card>strong{display:block;color:var(--orange);font:800 clamp(52px,7vw,96px)/1.1 var(--display);margin:8px 0}
+.credit-card p{margin:12px 0 0}.credit-card .button,.credit-guide .button{display:inline-flex;background:var(--orange);color:var(--ink);margin-top:18px}
+.credit-layout{align-items:stretch}.credit-guide p{margin:0 0 12px}
+[data-review-screen=confirmation]>.credit-card{margin-bottom:20px}
+.credit-choice{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:700;cursor:pointer}
+.credit-choice input{width:20px;height:20px;flex:none}

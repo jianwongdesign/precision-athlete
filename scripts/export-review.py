@@ -44,10 +44,11 @@ def export(build):
     css_version = hashlib.sha256((theme / "style.css").read_bytes()).hexdigest()[:12]
     shutil.copy(theme / "style.css", build / "style.css")
     shutil.copy(root / "scripts/review/commerce.js", build / "assets")
+    commerce_version = hashlib.sha256((build / "assets/commerce.js").read_bytes()).hexdigest()[:12]
     catalogue = {}
     currency = None
     delivery = None
-    screens = {"/cart/": ("Cart", "cart"), "/checkout/": ("Checkout", "checkout"), "/order-confirmation/": ("Order confirmation", "confirmation")}
+    screens = {"/store-credit/": ("Store credit", "credit"), "/cart/": ("Cart", "cart"), "/checkout/": ("Checkout", "checkout"), "/order-confirmation/": ("Order confirmation", "confirmation")}
     queue = deque(["/", *screens])
     seen = set()
     while queue:
@@ -111,6 +112,7 @@ def export(build):
         if path in screens:
             social["og:title"] = title
             social["og:description"] = {
+                "/store-credit/": "Earn S$10 on a sample order and redeem it at your next Precision Athlete checkout.",
                 "/cart/": "Review the products in your Precision Athlete demo cart.",
                 "/checkout/": "Try the Precision Athlete checkout with a sample order in Singapore dollars.",
                 "/order-confirmation/": "View the confirmation step for a Precision Athlete test order.",
@@ -157,7 +159,7 @@ def export(build):
             for attr in ["srcset", "sizes"]:
                 img.attrs.pop(attr, None)
         for asset in ["navigation.js", "catalogue.js", "commerce.js"]:
-            soup.body.append(soup.new_tag("script", src=relative("/assets/" + asset, path)))
+            soup.body.append(soup.new_tag("script", src=relative("/assets/" + asset, path) + ("?v=" + commerce_version if asset == "commerce.js" else "")))
         for comment in soup.find_all(string=lambda s: type(s).__name__ == "Comment"):
             comment.extract()
         file = build / path.strip("/") / "index.html"

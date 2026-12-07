@@ -34,7 +34,7 @@ $care_url = $care && $care->post_status === 'publish' ? get_permalink($care) : '
             <?php endforeach; ?>
         </nav>
         <nav class="footer-group" aria-labelledby="footer-discover"><h2 id="footer-discover">Discover</h2>
-            <?php foreach (['our-approach','field-notes'] as $slug):
+            <?php foreach (['our-approach','field-notes','store-credit'] as $slug):
                 $page = get_page_by_path($slug);
                 if ($page && $page->post_status === 'publish'): ?>
             <a href="<?php echo esc_url(get_permalink($page)); ?>"><?php echo esc_html($page->post_title); ?></a>
