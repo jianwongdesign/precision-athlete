@@ -3,6 +3,24 @@ $care = get_page_by_path('customer-care');
 $care_url = $care && $care->post_status === 'publish' ? get_permalink($care) : '';
 ?>
 <footer class="site-foot" id="site-footer">
+<?php if ($care_url): ?>
+<section class="footer-service" aria-labelledby="care-heading">
+    <div class="frame">
+        <div class="footer-service-heading">
+            <h2 id="care-heading">Customer care<span>.</span></h2>
+            <?php if (get_option('pa_checkout_review')): ?><p>Proposed terms for the Singapore store</p><?php endif; ?>
+        </div>
+        <div class="footer-service-grid">
+            <?php foreach (pa_footer_services() as $key => [$label, $default]): ?>
+            <a href="<?php echo esc_url($care_url.'#'.$key); ?>">
+                <h3><?php echo esc_html($label); ?> <?php pa_arrow(true); ?></h3>
+                <p><?php echo esc_html(get_theme_mod('pa_footer_'.$key, $default)); ?></p>
+            </a>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
 <div class="frame">
     <div class="footer-grid">
         <div class="footer-brand">
@@ -23,11 +41,6 @@ $care_url = $care && $care->post_status === 'publish' ? get_permalink($care) : '
                 <?php endif; endforeach; ?>
             <?php if (function_exists('wc_get_cart_url')): ?><a href="<?php echo esc_url(wc_get_cart_url()); ?>">Your cart</a><?php endif; ?>
         </nav>
-        <?php if ($care_url): ?><nav class="footer-group" aria-labelledby="footer-care"><h2 id="footer-care">Customer care</h2>
-            <?php foreach (['delivery'=>'Shipping & delivery','returns'=>'Returns & exchanges','order-help'=>'Contact & order help'] as $id=>$label): ?>
-            <a href="<?php echo esc_url($care_url.'#'.$id); ?>"><?php echo esc_html($label); ?></a>
-            <?php endforeach; ?>
-        </nav><?php endif; ?>
     </div>
     <div class="footer-base">
         <small>© <?php echo esc_html(wp_date('Y')); ?> Precision Athlete</small>

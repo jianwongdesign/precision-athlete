@@ -122,6 +122,13 @@ function pa_card($product) {
 <?php }
 
 const PA_FOOTER_INTRO = 'Sports nutrition for the early starts, the last sets and the days between. Explore our pre-workout, whey protein and post-workout range.';
+function pa_footer_services() {
+    return [
+        'delivery' => ['Singapore delivery', 'S$5 sample delivery. Allow two to four business days from dispatch.'],
+        'returns' => ['Returns & exchanges', 'Request a return within 14 days for an unopened tub.'],
+        'order-help' => ['Order support', 'Monday to Friday, 9am–6pm Singapore time. Have your order number ready.'],
+    ];
+}
 add_action('customize_register', function ($customizer) {
     $customizer->add_section('pa_footer', ['title'=>'Footer']);
     $customizer->add_setting('pa_footer_intro', [
@@ -129,4 +136,9 @@ add_action('customize_register', function ($customizer) {
         'sanitize_callback'=>'sanitize_textarea_field',
     ]);
     $customizer->add_control('pa_footer_intro', ['section'=>'pa_footer','label'=>'Brand introduction','type'=>'textarea']);
+    foreach (pa_footer_services() as $key => [$label, $default]) {
+        $setting = 'pa_footer_' . $key;
+        $customizer->add_setting($setting, ['default'=>$default, 'sanitize_callback'=>'sanitize_textarea_field']);
+        $customizer->add_control($setting, ['section'=>'pa_footer','label'=>$label,'type'=>'textarea']);
+    }
 });

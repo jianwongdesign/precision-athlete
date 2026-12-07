@@ -5,6 +5,7 @@ Optional cache mirrors the source URL paths, with index.html for pages.
 Requires beautifulsoup4. The public checkout simulates the local review catalogue.
 """
 import argparse
+import hashlib
 import json
 from decimal import Decimal
 import posixpath
@@ -38,6 +39,7 @@ def relative(target, page):
 
 def export(build):
     shutil.copytree(theme / "assets", build / "assets")
+    css_version = hashlib.sha256((theme / "style.css").read_bytes()).hexdigest()[:12]
     shutil.copy(theme / "style.css", build / "style.css")
     shutil.copy(root / "scripts/review/commerce.js", build / "assets")
     catalogue = {}
@@ -103,7 +105,7 @@ def export(build):
             ("meta", {"name": "viewport", "content": "width=device-width, initial-scale=1"}),
             ("meta", {"name": "robots", "content": "noindex,nofollow"}),
             ("link", {"rel": "icon", "href": relative("/assets/emblem.png", path)}),
-            ("link", {"rel": "stylesheet", "href": relative("/style.css", path)}),
+            ("link", {"rel": "stylesheet", "href": relative("/style.css", path) + "?v=" + css_version}),
         ]:
             soup.head.append(soup.new_tag(tag, attrs=attrs))
         title_tag = soup.new_tag("title")

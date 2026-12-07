@@ -15,7 +15,7 @@ The installer sets up an isolated database, installs WooCommerce, activates the 
 - **Pages → Home** controls the main headline, introduction (Excerpt), and optional content below the lineup.
 - **Products** controls names, images, pricing, descriptions, visibility, categories and display order. The homepage lists the first three visible products by menu order.
 - **Pages** contains Our approach, the Field notes introduction and Customer care. **Posts** in the Field notes category populate the journal and its reading links.
-- **Appearance → Customize → Footer** controls the brand introduction. Customer care contains the draft delivery, returns and support information linked from the footer.
+- **Appearance → Customize → Footer** controls the brand introduction and the three customer-care summaries shown directly in the footer. Customer care contains the draft delivery, returns and support information linked from the footer.
 - **Appearance → Menus** can assign a custom header menu.
 
 The store uses SGD. The sample catalogue demonstrates in-stock, low-stock and sold-out products. Edit quantity, the low-stock threshold and backorders under **Products → Inventory**. Edit **Strength**, **Energy**, **Focus** and **Recovery** under **Product data → General**. Each rating has five segments. Choose **Hide meter** to withdraw an individual metric. The seeded scores are illustrative. Edit product type and training routine under **Attributes**.
