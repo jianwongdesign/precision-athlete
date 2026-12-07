@@ -1,7 +1,9 @@
 <div class="frame mast-inner">
 <a class="brand" href="<?php echo esc_url(home_url('/')); ?>"><?php pa_brand(); ?></a>
 <button class="menu-toggle" aria-controls="main-nav" aria-expanded="false">Menu <i aria-hidden="true"></i></button>
-<nav id="main-nav" class="main-nav" aria-label="Main navigation"><?php if (has_nav_menu('primary')) { wp_nav_menu(['theme_location'=>'primary','container'=>false,'depth'=>1]); } else { pa_nav(); } ?></nav>
+<nav id="main-nav" class="main-nav" aria-label="Main navigation"><?php if (has_nav_menu('primary')) { wp_nav_menu(['theme_location'=>'primary','container'=>false,'depth'=>1]); } else { pa_nav(); } ?>
+<?php if (function_exists('wc_get_page_permalink')): ?><a href="<?php echo esc_url(wc_get_page_permalink('myaccount')); ?>">Member portal</a><?php endif; ?>
+</nav>
 <?php if (function_exists('WC') && WC()->cart): ?>
 <a class="cart-link" href="<?php echo esc_url(wc_get_cart_url()); ?>">
     <span class="cart-link-label">Shopping cart, item count:</span>

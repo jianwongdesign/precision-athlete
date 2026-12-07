@@ -26,6 +26,10 @@ The store uses SGD. The sample catalogue demonstrates in-stock, low-stock and so
 
 Local WordPress uses native WooCommerce cart and checkout pages. A guest can submit a test order using the offline gateway labelled **Test payment**. WooCommerce records it on hold and updates inventory. The local container has no configured mail transport. Before accepting live orders, confirm the real catalogue and shipping rates, configure the merchant’s payment service and transactional email, and replace the review settings on the production host.
 
+## Member portal
+
+[Open the member portal](https://jianwongdesign.github.io/precision-athlete/my-account/). Join with the prefilled sample email to see your points, store credit and order history. Each order opens to show products, delivery and rewards used. Demo membership and orders stay in this browser tab. The WordPress header opens the native WooCommerce account with login, orders, saved addresses and account details.
+
 ## Athlete Club demo
 
 [Try the sign-up reward](https://jianwongdesign.github.io/precision-athlete/store-credit/). Join with the sample email to receive 50 welcome points. Choose **Use 50 points for S$5 off** at checkout on a basket of S$30 or more in products. The public preview simulates the membership in the browser tab. In local WooCommerce, registering a customer unlocks a single-use S$5 reward in **My account**. It can be redeemed while signed in to that account.

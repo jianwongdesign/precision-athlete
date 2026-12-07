@@ -2,7 +2,7 @@
 Theme Name: Precision Athlete
 Author: Precision Athlete
 Description: A custom performance nutrition storefront for WordPress and WooCommerce.
-Version: 1.5.1
+Version: 1.6.0
 Text Domain: precision-athlete
 */
 @font-face{font-family:Barlow Condensed;src:url(assets/barlow-condensed.ttf) format("truetype");font-weight:800;font-display:swap}
@@ -331,3 +331,16 @@ a:hover .round-arrow{background:var(--orange);border-color:var(--orange);color:v
 .club-signup label{display:grid;gap:6px;font-weight:650}.club-signup input{width:100%}
 .club-signup p{margin-top:8px}.credit-guide .club-signup button{margin-top:4px}
 .order-credit{margin-top:24px}.credit-guide .button{cursor:pointer}
+
+.portal-overview,.portal-lower{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px}
+.portal-lower{margin-top:20px}.portal-credit{background:#eae7dd;display:grid;align-content:center;justify-items:start}
+.portal-credit>strong{font:800 clamp(38px,5vw,68px)/1 var(--display);margin:0 0 20px}
+.portal-profile p{overflow-wrap:anywhere}.portal-profile .button{background:var(--orange);color:var(--ink)}
+.portal-order{border-top:1px solid var(--line)}.portal-order summary{cursor:pointer;padding:14px 0;list-style-position:inside}
+.portal-order summary strong{float:right}.portal-order small{display:block;margin-left:20px;color:#535449}
+.portal-order .totals{padding:14px;border:0;background:#f3f1e9;margin-bottom:14px}.portal-order .totals h2{font-size:23px}
+.native-portal .woocommerce-MyAccount-navigation ul{padding:0;list-style:none;border-top:3px solid var(--orange)}
+.native-portal .woocommerce-MyAccount-navigation a{display:block;padding:12px 16px;border-bottom:1px solid var(--line)}
+.native-portal .woocommerce-MyAccount-navigation .is-active a{background:var(--ink);color:white}
+.native-portal .woocommerce-MyAccount-content{overflow-wrap:anywhere}
+@media(max-width:760px){.portal-overview,.portal-lower{grid-template-columns:1fr;gap:12px}.portal-lower{margin-top:12px}}
