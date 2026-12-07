@@ -30,8 +30,8 @@ function pa_asset($file) { return get_theme_file_uri('assets/' . $file); }
 function pa_shop() { return function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/'); }
 function pa_page($slug) { $p = get_page_by_path($slug); return $p ? get_permalink($p) : home_url('/'.$slug.'/'); }
 function pa_brand() { ?>
-    <img class="brand-symbol" src="<?php echo esc_url(pa_asset('emblem.png')); ?>" alt="">
-    <img class="brand-type" src="<?php echo esc_url(pa_asset('wordmark.png')); ?>" alt="Precision Athlete">
+    <img class="brand-symbol" src="<?php echo esc_url(pa_asset('club-emblem.png')); ?>" alt="">
+    <img class="brand-type" src="<?php echo esc_url(pa_asset('club-wordmark.png')); ?>" alt="Precision Athlete">
 <?php }
 function pa_nav() {
     foreach (['Shop nutrition'=>pa_shop(), 'Our approach'=>pa_page('our-approach'), 'Field notes'=>pa_page('field-notes')] as $label=>$href) {

@@ -123,7 +123,7 @@ def export(build):
             ("meta", {"charset": "utf-8"}),
             ("meta", {"name": "viewport", "content": "width=device-width, initial-scale=1"}),
             ("meta", {"name": "robots", "content": "noindex,nofollow"}),
-            ("link", {"rel": "icon", "href": relative("/assets/emblem.png", path)}),
+            ("link", {"rel": "icon", "href": relative("/assets/club-emblem.png", path)}),
             ("link", {"rel": "stylesheet", "href": relative("/style.css", path) + "?v=" + css_version}),
         ]:
             soup.head.append(soup.new_tag(tag, attrs=attrs))

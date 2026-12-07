@@ -2,7 +2,7 @@
 Theme Name: Precision Athlete
 Author: Precision Athlete
 Description: A custom performance nutrition storefront for WordPress and WooCommerce.
-Version: 1.6.0
+Version: 1.6.1
 Text Domain: precision-athlete
 */
 @font-face{font-family:Barlow Condensed;src:url(assets/barlow-condensed.ttf) format("truetype");font-weight:800;font-display:swap}
@@ -243,6 +243,7 @@ a:hover .round-arrow{background:var(--orange);border-color:var(--orange);color:v
 
 .site-foot{border-top:3px solid var(--orange);background:#10110f}
 .footer-grid{display:grid;grid-template-columns:minmax(240px,1.6fr) repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,70px);padding-block:clamp(46px,5.3vw,82px)}
+.footer-logo{width:clamp(145px,14vw,186px);height:auto}
 .footer-brand p{color:#c7c6be;max-width:35ch;margin-top:19px;font-size:15px;line-height:1.65}
 .footer-group{display:flex;flex-direction:column;align-items:flex-start}
 .footer-group h2{font-size:clamp(25px,2.2vw,35px);letter-spacing:-.01em;margin:0 0 12px}

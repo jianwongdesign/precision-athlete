@@ -90,7 +90,7 @@
   function creditCard(value, label) {
     const card = elem('section', '', 'credit-card');
     const mark = elem('img');
-    mark.src = new URL('assets/emblem.png', root);
+    mark.src = new URL('assets/club-emblem.png', root);
     mark.alt = '';
     card.append(mark, elem('h2', label), elem('strong', value));
     return card;

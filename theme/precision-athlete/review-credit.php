@@ -55,7 +55,7 @@ add_action('woocommerce_thankyou', function ($order_id) {
     $code = pa_review_credit_code($order);
     if (!wc_get_coupon_id_by_code($code)) { return; }
     ?>
-    <section class="credit-card"><img src="<?php echo esc_url(pa_asset('emblem.png')); ?>" alt="">
+    <section class="credit-card"><img src="<?php echo esc_url(pa_asset('club-emblem.png')); ?>" alt="">
         <h2>You earned store credit</h2><strong>S$10.00</strong>
         <p>Enter <b><?php echo esc_html($code); ?></b> in the coupon field on your next test order. Use the same billing email and spend at least S$30 on products.</p>
         <a class="button" href="<?php echo esc_url(pa_shop()); ?>">Shop the range</a>
@@ -112,7 +112,7 @@ function pa_club_panel() {
     $coupon = pa_welcome_coupon($customer_id);
     $points = $coupon && !$coupon->get_usage_count() ? 50 : 0;
     ?>
-    <section class="credit-card"><img src="<?php echo esc_url(pa_asset('emblem.png')); ?>" alt="">
+    <section class="credit-card"><img src="<?php echo esc_url(pa_asset('club-emblem.png')); ?>" alt="">
         <h2><?php echo $customer_id ? 'Your Athlete Club points' : 'Athlete Club welcome bonus'; ?></h2>
         <strong><?php echo $customer_id ? esc_html($points) : '50'; ?> pts</strong>
         <?php if (!$customer_id): ?>

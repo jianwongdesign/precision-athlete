@@ -41,7 +41,7 @@ function pa_social_preview() {
         return;
     }
 
-    $image_url = pa_asset('share/' . $image . '.jpg');
+    $image_url = pa_asset('share/' . $image . '-iridescent.jpg');
     $meta = [
         'og:title' => $title, 'og:description' => wp_trim_words(wp_strip_all_tags(strip_shortcodes($description)), 40),
         'og:type' => $type, 'og:url' => $url, 'og:site_name' => $brand, 'og:locale' => get_locale(),
