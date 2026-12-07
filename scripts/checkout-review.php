@@ -16,6 +16,19 @@ if (!get_option('pa_review_strength_seeded')) {
     }
     update_option('pa_review_strength_seeded', 1);
 }
+if (!get_option('pa_review_profile_seeded')) {
+    $profiles = [
+        'pre-xion' => ['energy'=>5, 'focus'=>4, 'recovery'=>1],
+        'iso-flexion' => ['energy'=>2, 'focus'=>1, 'recovery'=>4],
+        'pro-glyxion' => ['energy'=>2, 'focus'=>2, 'recovery'=>5],
+    ];
+    foreach ($profiles as $slug=>$scores) {
+        $post = get_page_by_path($slug, OBJECT, 'product');
+        if (!$post) { continue; }
+        foreach ($scores as $key=>$score) { add_post_meta($post->ID, '_pa_' . $key, $score, true); }
+    }
+    update_option('pa_review_profile_seeded', 1);
+}
 if (get_option('pa_checkout_review')) { return; }
 $fixtures = [
     'pre-xion' => [39, 3, 'Pre-workout', 'Before training'],

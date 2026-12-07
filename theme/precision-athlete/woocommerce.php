@@ -4,7 +4,7 @@
 <a class="back" href="<?php echo esc_url(pa_shop()); ?>">← All products</a>
 <?php wc_print_notices(); ?>
 <div class="product-detail"><div class="detail-visual"><div class="detail-gallery"><?php echo $product->get_image('large'); ?>
-<?php foreach ($product->get_gallery_image_ids() as $image_id) { echo wp_get_attachment_image($image_id,'large'); } ?></div><?php pa_strength($product); ?></div>
+<?php foreach ($product->get_gallery_image_ids() as $image_id) { echo wp_get_attachment_image($image_id,'large'); } ?></div><?php pa_product_profile($product); ?></div>
 <section class="product-summary">
 <h1><?php the_title(); ?></h1><?php pa_stock_label($product); ?><div class="deck"><?php echo wp_kses_post(wpautop($product->get_short_description())); ?></div>
 <?php if ($product->get_price_html()): ?><div class="price"><?php echo wp_kses_post($product->get_price_html()); ?></div><?php endif; ?>
