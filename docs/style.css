@@ -2,7 +2,7 @@
 Theme Name: Precision Athlete
 Author: Precision Athlete
 Description: A custom performance nutrition storefront for WordPress and WooCommerce.
-Version: 1.6.1
+Version: 1.6.2
 Text Domain: precision-athlete
 */
 @font-face{font-family:Barlow Condensed;src:url(assets/barlow-condensed.ttf) format("truetype");font-weight:800;font-display:swap}
@@ -345,3 +345,19 @@ a:hover .round-arrow{background:var(--orange);border-color:var(--orange);color:v
 .native-portal .woocommerce-MyAccount-navigation .is-active a{background:var(--ink);color:white}
 .native-portal .woocommerce-MyAccount-content{overflow-wrap:anywhere}
 @media(max-width:760px){.portal-overview,.portal-lower{grid-template-columns:1fr;gap:12px}.portal-lower{margin-top:12px}}
+
+.brand-artwork{display:inline-flex;align-items:center;gap:inherit;pointer-events:none}
+.brand-layer{position:relative;display:block}
+.brand-mark{--logo-mask:url(assets/club-emblem.png)}
+.brand-name{--logo-mask:url(assets/club-wordmark.png)}
+.brand-stacked{--logo-mask:url(assets/club-logo.png)}
+@media (any-hover:hover) and (prefers-reduced-motion:no-preference){
+ .brand-artwork{transition:transform .36s ease-out,filter .3s ease-out}
+ .brand-layer::after{content:"";position:absolute;inset:0;opacity:0;pointer-events:none;
+   background:linear-gradient(115deg,transparent 27%,#94eeff77 40%,#fff 49%,#ffccec99 55%,transparent 69%) var(--shine,50%) center / 280% 100%;
+   -webkit-mask:var(--logo-mask) center / 100% 100% no-repeat;mask:var(--logo-mask) center / 100% 100% no-repeat;
+   transition:opacity .25s ease-out}
+ .brand.is-tilted .brand-artwork{transform:perspective(450px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) scale(1.045);
+   filter:drop-shadow(0 2px 1px #8bbfff60) drop-shadow(0 0 4px #7acfff30);transition-duration:.12s}
+ .brand.is-tilted .brand-layer::after{opacity:.85}
+}

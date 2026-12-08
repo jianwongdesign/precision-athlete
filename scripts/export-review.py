@@ -159,7 +159,7 @@ def export(build):
             img["src"] = relative(dest, path)
             for attr in ["srcset", "sizes"]:
                 img.attrs.pop(attr, None)
-        for asset in ["navigation.js", "catalogue.js", "commerce.js"]:
+        for asset in ["navigation.js", "brand-motion.js", "catalogue.js", "commerce.js"]:
             soup.body.append(soup.new_tag("script", src=relative("/assets/" + asset, path) + ("?v=" + commerce_version if asset == "commerce.js" else "")))
         for comment in soup.find_all(string=lambda s: type(s).__name__ == "Comment"):
             comment.extract()

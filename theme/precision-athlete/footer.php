@@ -24,7 +24,7 @@ $care_url = $care && $care->post_status === 'publish' ? get_permalink($care) : '
 <div class="frame">
     <div class="footer-grid">
         <div class="footer-brand">
-            <a class="brand" href="<?php echo esc_url(home_url('/')); ?>"><img class="footer-logo" width="520" height="342" src="<?php echo esc_url(pa_asset('club-logo.png')); ?>" alt="Precision Athlete"></a>
+            <a class="brand" href="<?php echo esc_url(home_url('/')); ?>"><?php pa_brand(true); ?></a>
             <p><?php echo esc_html(get_theme_mod('pa_footer_intro', PA_FOOTER_INTRO)); ?></p>
         </div>
         <nav class="footer-group" aria-labelledby="footer-shop"><h2 id="footer-shop">Shop nutrition</h2>

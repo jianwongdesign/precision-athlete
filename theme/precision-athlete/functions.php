@@ -11,6 +11,7 @@ add_action('after_setup_theme', function () {
 });
 add_action('wp_enqueue_scripts', function () {
     wp_enqueue_style('precision-athlete', get_stylesheet_uri(), [], wp_get_theme()->get('Version'));
+    wp_enqueue_script('precision-brand-motion', pa_asset('brand-motion.js'), [], '1.0', true);
     wp_enqueue_script('precision-navigation', pa_asset('navigation.js'), [], '1.0', true);
 });
 add_filter('woocommerce_currency_symbol', function ($symbol, $currency) {
@@ -29,9 +30,15 @@ add_action('wp_enqueue_scripts', function () {
 function pa_asset($file) { return get_theme_file_uri('assets/' . $file); }
 function pa_shop() { return function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/'); }
 function pa_page($slug) { $p = get_page_by_path($slug); return $p ? get_permalink($p) : home_url('/'.$slug.'/'); }
-function pa_brand() { ?>
-    <img class="brand-symbol" src="<?php echo esc_url(pa_asset('club-emblem.png')); ?>" alt="">
-    <img class="brand-type" src="<?php echo esc_url(pa_asset('club-wordmark.png')); ?>" alt="Precision Athlete">
+function pa_brand($stacked = false) { ?>
+    <span class="brand-artwork">
+        <?php if ($stacked): ?>
+            <span class="brand-layer brand-stacked"><img class="footer-logo" width="520" height="342" src="<?php echo esc_url(pa_asset('club-logo.png')); ?>" alt="Precision Athlete"></span>
+        <?php else: ?>
+            <span class="brand-layer brand-mark"><img class="brand-symbol" src="<?php echo esc_url(pa_asset('club-emblem.png')); ?>" alt=""></span>
+            <span class="brand-layer brand-name"><img class="brand-type" src="<?php echo esc_url(pa_asset('club-wordmark.png')); ?>" alt="Precision Athlete"></span>
+        <?php endif; ?>
+    </span>
 <?php }
 function pa_nav() {
     foreach (['Shop nutrition'=>pa_shop(), 'Our approach'=>pa_page('our-approach'), 'Field notes'=>pa_page('field-notes')] as $label=>$href) {
