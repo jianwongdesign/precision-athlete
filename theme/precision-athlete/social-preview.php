@@ -41,7 +41,7 @@ function pa_social_preview() {
         return;
     }
 
-    $cards = ['brand'=>'brand-series', 'pro-glyxion'=>'gly-xion-series'];
+    $cards = ['brand'=>'brand-performance', 'pro-glyxion'=>'gly-xion-series'];
     $image_url = pa_asset('share/' . ($cards[$image] ?? $image . '-iridescent') . '.jpg');
     $meta = [
         'og:title' => $title, 'og:description' => wp_trim_words(wp_strip_all_tags(strip_shortcodes($description)), 40),

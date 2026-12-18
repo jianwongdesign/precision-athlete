@@ -1,10 +1,10 @@
-<?php get_header(); the_post(); $title = explode(' ', get_the_title()); $end = array_pop($title); ?>
+<?php get_header(); the_post(); $title = explode('. ', get_the_title(), 2); ?>
 <header class="hero" id="site-top" tabindex="-1">
 <div class="mast"><?php get_template_part('masthead'); ?></div>
 <div class="hero-stage">
 <div class="hero-scene" aria-hidden="true"><div class="hero-photo"></div><div class="hero-shelf"></div><div class="hero-packs"><img src="<?php echo esc_url(pa_asset('pre-xion.webp')); ?>" alt=""><img src="<?php echo esc_url(pa_asset('iso-flexion.webp')); ?>" alt=""><img src="<?php echo esc_url(pa_asset('gly-xion.webp')); ?>" alt=""></div></div>
 <div class="frame hero-inner"><div class="hero-copy">
-<h1><?php echo esc_html(implode(' ',$title)); ?> <em><?php echo esc_html($end); ?></em></h1>
+<h1><?php echo esc_html($title[0]); ?><?php if (isset($title[1])): ?>. <em><?php echo esc_html($title[1]); ?></em><?php endif; ?></h1>
 <p><?php echo esc_html(get_the_excerpt()); ?></p><a class="button hot" href="<?php echo esc_url(pa_shop()); ?>">Shop nutrition <?php pa_arrow(); ?></a>
 </div></div></div>
 <div class="discipline"><div class="frame discipline-inner"><span>Fuel</span><i>/</i><span>Perform</span><i>/</i><span>Recover</span><i>/</i><span>Evolve</span></div></div>

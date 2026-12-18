@@ -39,7 +39,7 @@ function pa_seed_page($slug, $title, $content = '', $excerpt = '', $type = 'page
     if ($revision) { update_post_meta($id, '_pa_editorial_v2', 1); }
     return $id;
 }
-$home = pa_seed_page('home', 'Built to perform.', '', 'Pre-workout, whey protein and post-workout nutrition for athletes who put in the work.');
+$home = pa_seed_page('home', 'Engineered for performance. Built for athletes.', '', 'Purpose-driven sports nutrition. Transparent formulations. Uncompromising standards.');
 if (!get_option('precision_review_initialized')) {
     update_option('show_on_front', 'page');
     update_option('page_on_front', $home);

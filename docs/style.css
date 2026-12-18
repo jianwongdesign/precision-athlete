@@ -2,7 +2,7 @@
 Theme Name: Precision Athlete
 Author: Precision Athlete
 Description: A custom performance nutrition storefront for WordPress and WooCommerce.
-Version: 1.6.8
+Version: 1.6.9
 Text Domain: precision-athlete
 */
 @font-face{font-family:Barlow Condensed;src:url(assets/barlow-condensed.ttf) format("truetype");font-weight:800;font-display:swap}
@@ -49,8 +49,8 @@ h3{font-size:clamp(31px,3vw,48px);letter-spacing:-.02em}
 
 
 
-.hero h1{font-size:clamp(88px,9.2vw,154px);line-height:.81;letter-spacing:-.038em;margin:0 0 21px}
-.hero h1 em{display:block;color:var(--orange);padding-right:.1em}
+.hero h1{font-size:min(6.65vw,106px);line-height:.94;letter-spacing:-.038em;margin:0 0 21px}
+.hero h1 em{display:block;font-size:.87em;color:var(--orange);padding-right:.1em}
 .hero-copy p{color:#d1d0c9;font-size:clamp(15px,1.25vw,20px);max-width:37ch;line-height:1.5}
 .button{display:inline-flex;align-items:center;justify-content:space-between;gap:32px;padding:14px 20px;min-height:48px;font-weight:750;font-size:14px}
 .button span,.text-link span{font-size:23px;line-height:1}
@@ -159,7 +159,7 @@ a:hover .round-arrow{background:var(--orange);border-color:var(--orange);color:v
  .has-menu .main-nav{display:none}
  .has-menu .menu-toggle[aria-expanded="true"]+.main-nav{display:flex;flex-direction:column;align-items:stretch;position:absolute;top:100%;left:0;background:#171815;padding:5px var(--gutter) 16px;gap:0;border-bottom:1px solid #666}
  .main-nav ul{display:flex;flex-direction:column;align-items:stretch;gap:0}.main-nav a{padding:12px 0;display:block}
- .hero h1{font-size:clamp(70px,12vw,95px)}.hero-copy{max-width:51%;padding-block:35px}
+ .hero-copy{max-width:51%;padding-block:35px}
  .hero-copy p{font-size:14px}.hero-scene{left:38%}.hero-packs{width:64%;bottom:4%}
  .section-head{margin-bottom:23px}.product-grid{gap:14px}.pack-stage{aspect-ratio:1.05}
  .field-layout,.editorial{grid-template-columns:1fr}.product-detail{gap:20px}
@@ -167,7 +167,7 @@ a:hover .round-arrow{background:var(--orange);border-color:var(--orange);color:v
 @media(max-width:540px){
  .hero-inner{align-items:flex-start}
  .hero-copy{max-width:100%;padding:clamp(32px,7vh,72px) 0 20px}
- .hero h1{font-size:clamp(72px,16.3vw,86px);margin:0 0 14px}
+ .hero h1{font-size:12.6vw;margin:0 0 14px}
  .hero-copy p{max-width:52%;font-size:14px;text-shadow:0 1px 5px #10110f}
  .hero-copy .button{font-size:13px;min-height:44px;padding:11px 14px;gap:18px;margin-top:20px}
 
@@ -257,7 +257,7 @@ a:hover .round-arrow{background:var(--orange);border-color:var(--orange);color:v
 @media(max-width:970px){.footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}.footer-brand{grid-column:1/-1;display:flex;align-items:center;gap:clamp(24px,5vw,65px)}.footer-brand p{margin:0;max-width:48ch}}
 @media(max-width:580px){.footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 18px}.footer-brand{display:block}.footer-brand p{margin-top:12px}.footer-group a{padding-block:8px}.footer-base{align-items:flex-start;flex-direction:column}.footer-base>div{gap:20px}}
 @media(max-width:540px) and (min-height:650px){.hero-scene{inset:26% -3% 0 4%}.hero-photo{inset:2% auto auto 56%;height:100%}.hero-packs{right:10%;width:68%;height:33%}}
-@media(orientation:landscape) and (max-height:500px){.hero-copy{padding-block:14px}.hero h1{font-size:clamp(52px,15vh,74px);margin-bottom:12px}.hero-copy p{font-size:14px}.hero-copy .button{margin-top:12px}}
+@media(orientation:landscape) and (max-height:500px){.hero-copy{padding-block:14px}.hero h1{margin-bottom:12px}.hero-copy p{font-size:14px}.hero-copy .button{margin-top:12px}}
 .story-mast{background:#151613;color:var(--paper);overflow:hidden}
 .story-mast-grid{display:grid;align-items:center;grid-template-columns:1.05fr 1fr;gap:5%;min-height:clamp(330px,32vw,480px)}
 .story-mast-grid>div:first-child{padding-block:48px}
@@ -294,7 +294,8 @@ a:hover .round-arrow{background:var(--orange);border-color:var(--orange);color:v
 @media(max-width:760px){.article-columns{grid-template-columns:1fr}}
 @media(min-width:541px) and (max-width:1024px) and (max-aspect-ratio:9/10){
  .hero-inner{align-items:flex-start}
- .hero-copy{padding-top:clamp(66px,9vh,125px);max-width:62%}
+ .hero-copy{padding-top:clamp(48px,7vh,105px);max-width:62%}
+ .hero-copy p{max-width:39vw;text-shadow:0 1px 5px #10110f}
  .hero-scene{inset:15% 0 0 15%;mask-image:linear-gradient(90deg,transparent,#000 34%),linear-gradient(0deg,#000 82%,transparent);mask-composite:intersect}
  .hero-photo{height:95%;max-height:116vw;top:auto;bottom:0;left:57%}
  .hero-packs{width:50%;right:5%;bottom:4%;height:28%}
