@@ -43,8 +43,11 @@ def export(build):
     shutil.copytree(theme / "assets", build / "assets")
     css_version = hashlib.sha256((theme / "style.css").read_bytes()).hexdigest()[:12]
     shutil.copy(theme / "style.css", build / "style.css")
-    shutil.copy(root / "scripts/review/commerce.js", build / "assets")
-    commerce_version = hashlib.sha256((build / "assets/commerce.js").read_bytes()).hexdigest()[:12]
+    versions = {}
+    for name in ["commerce.js", "content-guard.js"]:
+        source = root / "scripts/review" / name
+        shutil.copy(source, build / "assets")
+        versions[name] = "?v=" + hashlib.sha256(source.read_bytes()).hexdigest()[:12]
     catalogue = {}
     currency = None
     delivery = None
@@ -167,8 +170,8 @@ def export(build):
             img["src"] = relative(dest, path)
             for attr in ["srcset", "sizes"]:
                 img.attrs.pop(attr, None)
-        for asset in ["navigation.js", "brand-motion.js", "catalogue.js", "commerce.js"]:
-            soup.body.append(soup.new_tag("script", src=relative("/assets/" + asset, path) + ("?v=" + commerce_version if asset == "commerce.js" else "")))
+        for asset in ["navigation.js", "brand-motion.js", "catalogue.js", "commerce.js", "content-guard.js"]:
+            soup.body.append(soup.new_tag("script", src=relative("/assets/" + asset, path) + versions.get(asset, "")))
         for comment in soup.find_all(string=lambda s: type(s).__name__ == "Comment"):
             comment.extract()
         file = build / path.strip("/") / "index.html"
