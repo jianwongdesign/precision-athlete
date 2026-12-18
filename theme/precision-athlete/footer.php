@@ -48,7 +48,7 @@ $care_url = $care && $care->post_status === 'publish' ? get_permalink($care) : '
         </nav>
     </div>
     <div class="footer-base">
-        <small>© <?php echo esc_html(wp_date('Y')); ?> Precision Athlete.</small>
+        <small>© <?php echo esc_html(wp_date('Y')); ?> Precision Athlete. <a href="https://duomakershub.com/">Design by DuoMakersHub</a></small>
         <?php if ($care_url): ?><div>
             <a href="<?php echo esc_url($care_url.'#preview-privacy'); ?>">Privacy Policy</a>
             <a href="<?php echo esc_url($care_url.'#delivery'); ?>">Delivery &amp; Returns</a>
