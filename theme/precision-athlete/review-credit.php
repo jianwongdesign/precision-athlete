@@ -116,8 +116,8 @@ function pa_club_panel() {
         <h2><?php echo $customer_id ? 'Your Athlete Club points' : 'Athlete Club welcome bonus'; ?></h2>
         <strong><?php echo $customer_id ? esc_html($points) : '50'; ?> pts</strong>
         <?php if (!$customer_id): ?>
-            <p>Join Athlete Club for 50 points worth S$5 on a test order of S$30 or more in products.</p>
-            <a class="button" href="<?php echo esc_url(wc_get_page_permalink('myaccount') . '#register'); ?>">Sign up for 50 points</a>
+            <p>Become an exclusive insider for 50 points worth S$5 on a test order of S$30 or more in products.</p>
+            <a class="button" href="<?php echo esc_url(wc_get_page_permalink('myaccount') . '#register'); ?>">Become an exclusive insider</a>
         <?php elseif ($points): ?>
             <p>Enter <b><?php echo esc_html($coupon->get_code()); ?></b> in the checkout coupon field to use your 50 points for S$5 off. Spend at least S$30 in products and use one reward per order.</p>
             <a class="button" href="<?php echo esc_url(pa_shop()); ?>">Shop the range</a>
@@ -128,8 +128,20 @@ function pa_club_panel() {
     <?php
 }
 add_action('woocommerce_account_dashboard', 'pa_club_panel');
-add_action('woocommerce_register_form_start', function () {
-    if (pa_credit_demo_enabled()) {
-        echo '<p id="register">Join Athlete Club and get 50 welcome points worth S$5 on a qualifying order.</p>';
-    }
-});
+
+// Let WooCommerce generate credentials for the two-field club form only.
+if (isset($_POST['register'], $_POST['pa_full_name'], $_POST['woocommerce-register-nonce'])) {
+    add_filter('pre_option_woocommerce_registration_generate_password', static fn() => 'yes');
+    add_filter('woocommerce_registration_errors', function ($errors) {
+        if (!pa_registration_name()) { $errors->add('name', 'Please enter your full name.'); }
+        return $errors;
+    });
+    add_filter('woocommerce_new_customer_data', function ($data) {
+        $name = pa_registration_name();
+        [$first, $last] = array_pad(preg_split('/\s+/', $name, 2), 2, '');
+        return array_merge($data, ['first_name'=>$first, 'last_name'=>$last, 'display_name'=>$name]);
+    });
+}
+function pa_registration_name() {
+    return sanitize_text_field(wp_unslash($_POST['pa_full_name'] ?? ''));
+}

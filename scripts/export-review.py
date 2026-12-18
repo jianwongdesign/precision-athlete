@@ -100,6 +100,14 @@ def export(build):
             note.string = "Store preview · Sample prices and stock. Test orders only."
             main.append(note)
             main.append(soup.new_tag("div",attrs={"data-review-screen":screen}))
+            if screen == "account":
+                # Reuse the theme layout without exporting login links, nonces or live controls.
+                club = BeautifulSoup(read(path), "html.parser").select_one(".club-page")
+                club.select_one(".club-login").decompose()
+                club.select_one("form").decompose()
+                template = soup.new_tag("template", id="club-preview")
+                template.append(club)
+                main.append(template)
         if soup.select_one("main form:not([data-demo-form])"):
             raise ValueError(f"Review requires a catalogue page without a live form: {path}")
         social = {m["property"]: m["content"] for m in soup.head.select('meta[property^="og:"]')}
@@ -113,7 +121,7 @@ def export(build):
             social["og:title"] = title
             social["og:description"] = {
                 "/my-account/": "Open your Precision Athlete member portal to see welcome points, store credit and your demo orders.",
-                "/store-credit/": "Join Athlete Club for 50 welcome points. Try redeeming points and earning store credit on a sample order.",
+                "/store-credit/": "Become an exclusive insider for 50 welcome points. Try redeeming points and earning store credit on a sample order.",
                 "/cart/": "Review the products in your Precision Athlete demo cart.",
                 "/checkout/": "Try the Precision Athlete checkout with a sample order in Singapore dollars.",
                 "/order-confirmation/": "View the confirmation step for a Precision Athlete test order.",

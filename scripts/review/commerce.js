@@ -95,7 +95,33 @@
     card.append(mark, elem('h2', label), elem('strong', value));
     return card;
   }
-  function renderWallet(portal = false) {
+  function signupForm() {
+    const form = elem('form', '', 'club-signup');
+    const field = (caption, type, value) => {
+      const label = elem('label', caption);
+      const input = elem('input');
+      input.type = type;
+      input.value = value;
+      input.required = true;
+      label.append(input);
+      form.append(label);
+      return input;
+    };
+    field('Full name', 'text', 'Demo Shopper');
+    const email = field('Email address', 'email', 'shopper@example.invalid');
+    const submit = elem('button', 'Become a member', 'button hot');
+    submit.type = 'submit';
+    form.append(elem('p', 'Use the sample name and email. This demo stays in this tab.'), submit,
+      elem('small', 'Complimentary membership'));
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const current = wallet();
+      if (!current.member) sessionStorage.setItem(walletKey, JSON.stringify({...current, member: true, points: welcomePoints, email: email.value.trim(), orders: []}));
+      location.href = new URL('my-account/', root);
+    });
+    return form;
+  }
+  function renderWallet() {
     const {member, points = 0, balance} = wallet();
     const layout = elem('div', '', 'review-columns credit-layout');
     const card = creditCard(member ? points + ' pts' : '50 pts', member ? 'Your Athlete Club points' : 'Athlete Club welcome bonus');
@@ -107,26 +133,12 @@
         elem('p', points ? 'Choose “Use 50 points for S$5 off” at checkout on an order of S$30 or more in products.' : 'You can still earn S$10 store credit on a qualifying order.'),
         sampleCheckout('Start a sample order'), link('Open member portal', 'my-account/'));
     } else {
-      guide.append(elem('h2', 'Join Athlete Club'), elem('p', 'Get 50 points worth S$5 on a basket of S$30 or more in products.'));
-      const form = elem('form', '', 'club-signup');
-      const label = elem('label', 'Demo email');
-      const email = elem('input');
-      email.type = 'email'; email.value = 'shopper@example.invalid'; email.required = true;
-      label.append(email);
-      const submit = elem('button', 'Sign up for 50 points', 'button hot');
-      submit.type = 'submit';
-      form.append(label, elem('p', 'Use the sample email. This demo stays in this tab.'), submit);
-      form.addEventListener('submit', event => {
-        event.preventDefault();
-        const current = wallet();
-        if (!current.member) sessionStorage.setItem(walletKey, JSON.stringify({...current, member: true, points: welcomePoints, email: email.value.trim(), orders: []}));
-        location.href = new URL('my-account/', root);
-      });
-      guide.append(form);
+      guide.append(elem('h2', 'Become an exclusive insider.'), elem('p', 'Get 50 points worth S$5 on a basket of S$30 or more in products.'));
+      guide.append(signupForm());
     }
     layout.append(card, guide);
     screen.append(layout);
-    if (portal) return;
+
     const orderGuide = elem('section', '', 'review-panel credit-guide order-credit');
     orderGuide.append(elem('h2', 'Earn S$10 for your next order'),
       elem('p', 'Spend S$30 or more on products without redeeming a reward. Apply your S$10 store credit on a later qualifying order. Use one reward per checkout.'),
@@ -141,7 +153,13 @@
   }
   function renderAccount() {
     const state = wallet();
-    if (!state.member) { renderWallet(true); return; }
+    if (!state.member) {
+      const club = document.querySelector('#club-preview').content.cloneNode(true);
+      screen.parentElement.querySelector('h1').remove();
+      club.querySelector('#register').append(signupForm());
+      screen.append(club);
+      return;
+    }
 
     const overview = elem('div', '', 'portal-overview');
     const balances = creditCard((state.points || 0) + ' pts', 'Athlete Club points');
@@ -269,7 +287,7 @@
       } else {
         panel.append(elem('p', amounts.subtotal >= minimum ? 'Place this test order to earn S$10 toward your next order.' : 'Rewards apply to orders of S$30 or more in products.'));
       }
-      if (!state.member) panel.append(link('Join Athlete Club for 50 points', 'store-credit/'));
+      if (!state.member) panel.append(link('Become an exclusive insider for 50 points', 'store-credit/'));
       sum.setAttribute('aria-live', 'polite');
       sum.append(button('Place test order', () => {
         if (!sessionStorage.getItem(key)) return;

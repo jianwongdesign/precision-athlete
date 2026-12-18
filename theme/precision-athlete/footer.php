@@ -7,14 +7,18 @@ $care_url = $care && $care->post_status === 'publish' ? get_permalink($care) : '
 <section class="footer-service" aria-labelledby="care-heading">
     <div class="frame">
         <div class="footer-service-heading">
-            <h2 id="care-heading">Customer care<span>.</span></h2>
-            <?php if (get_option('pa_checkout_review')): ?><p>Proposed terms for the Singapore store</p><?php endif; ?>
+            <h2 id="care-heading"><?php
+                $heading = get_theme_mod('pa_footer_experience', pa_footer_fields()['experience'][1]);
+                echo preg_replace('/[.]$/', '<span class="orange">.</span>', esc_html($heading));
+            ?></h2>
+            <p><?php pa_footer_text('commitment'); ?></p>
         </div>
         <div class="footer-service-grid">
-            <?php foreach (pa_footer_services() as $key => [$label, $default]): ?>
+            <?php foreach (array_keys(pa_footer_services()) as $key): ?>
             <a href="<?php echo esc_url($care_url.'#'.$key); ?>">
-                <h3><?php echo esc_html($label); ?> <?php pa_arrow(true); ?></h3>
-                <p><?php echo esc_html(get_theme_mod('pa_footer_'.$key, $default)); ?></p>
+                <?php pa_icon($key === 'returns' ? 'shield' : $key); ?>
+                <h3><?php pa_footer_text($key.'_title'); ?></h3>
+                <p><?php pa_footer_text($key); ?></p>
             </a>
             <?php endforeach; ?>
         </div>
@@ -25,33 +29,30 @@ $care_url = $care && $care->post_status === 'publish' ? get_permalink($care) : '
     <div class="footer-grid">
         <div class="footer-brand">
             <a class="brand" href="<?php echo esc_url(home_url('/')); ?>"><?php pa_brand(true); ?></a>
-            <p><?php echo esc_html(get_theme_mod('pa_footer_intro', PA_FOOTER_INTRO)); ?></p>
+            <div><strong class="orange">PRECISION IN EVERY PERFORMANCE.</strong>
+            <p><?php pa_footer_text('intro'); ?></p></div>
         </div>
-        <nav class="footer-group" aria-labelledby="footer-shop"><h2 id="footer-shop">Shop nutrition</h2>
-            <a href="<?php echo esc_url(pa_shop()); ?>">All products</a>
-            <?php foreach (pa_categories() as $term): ?>
-            <a href="<?php echo esc_url(get_term_link($term)); ?>"><?php echo esc_html($term->name); ?></a>
-            <?php endforeach; ?>
+        <nav class="footer-group" aria-labelledby="footer-shop"><h2 id="footer-shop">The Precision Series</h2>
+            <?php foreach (['pre-xion'=>'Pre-Workout Performance','iso-flexion'=>'Performance Protein','pro-glyxion'=>'Post-Workout Recovery'] as $slug=>$subtitle):
+                $item = get_page_by_path($slug, OBJECT, 'product');
+                if ($item && $item->post_status === 'publish'): ?>
+                <a href="<?php echo esc_url(get_permalink($item)); ?>"><strong><?php echo esc_html($item->post_title); ?></strong><br><?php echo esc_html($subtitle); ?></a>
+            <?php endif; endforeach; ?>
+            <a class="collection" href="<?php echo esc_url(pa_shop()); ?>">Explore the Collection</a>
         </nav>
         <nav class="footer-group" aria-labelledby="footer-discover"><h2 id="footer-discover">Discover</h2>
-            <?php foreach (['our-approach','field-notes','store-credit'] as $slug):
-                $page = get_page_by_path($slug);
-                if ($page && $page->post_status === 'publish'): ?>
-            <a href="<?php echo esc_url(get_permalink($page)); ?>"><?php echo esc_html($slug === 'store-credit' ? 'Athlete Club rewards' : $page->post_title); ?></a>
-                <?php endif; endforeach; ?>
-            <?php if (function_exists('wc_get_cart_url')): ?><a href="<?php echo esc_url(wc_get_cart_url()); ?>">Your cart</a><?php endif; ?>
+            <a href="<?php echo esc_url(pa_page('our-approach')); ?>">Our Philosophy</a>
+            <a href="<?php echo esc_url(home_url('/#quality')); ?>">Quality &amp; Testing</a>
+            <?php if (function_exists('wc_get_page_permalink')): ?><a href="<?php echo esc_url(wc_get_page_permalink('myaccount')); ?>">Athlete Club</a><?php endif; ?>
+            <?php if ($care_url): ?><a href="<?php echo esc_url($care_url.'#order-help'); ?>">Contact Us</a><?php endif; ?>
         </nav>
     </div>
     <div class="footer-base">
-        <small>© <?php echo esc_html(wp_date('Y')); ?> Precision Athlete</small>
-        <div><?php if (function_exists('WC') && WC()->countries):
-            $countries = WC()->countries->get_countries();
-            $country = WC()->countries->get_base_country(); ?>
-            <span><?php echo esc_html(($countries[$country] ?? $country).' · '.get_woocommerce_currency()); ?></span>
-            <?php endif; ?>
-            <?php if ($care_url): ?><a href="<?php echo esc_url($care_url.'#preview-privacy'); ?>">Privacy</a><?php endif; ?>
-            <a href="#site-top">Back to top <span aria-hidden="true">↑</span></a>
-        </div>
+        <small>© <?php echo esc_html(wp_date('Y')); ?> Precision Athlete.</small>
+        <?php if ($care_url): ?><div>
+            <a href="<?php echo esc_url($care_url.'#preview-privacy'); ?>">Privacy Policy</a>
+            <a href="<?php echo esc_url($care_url.'#delivery'); ?>">Delivery &amp; Returns</a>
+        </div><?php endif; ?>
     </div>
 </div>
 </footer><?php wp_footer(); ?></body></html>

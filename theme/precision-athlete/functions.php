@@ -72,58 +72,52 @@ function pa_stock_label($product) {
     [$state, $label] = pa_availability($product);
     printf('<span class="availability state-%s">%s</span>', esc_attr($state), esc_html($label));
 }
-function pa_profile_metrics() {
-    // Icons share a 24-unit grid and the theme's accent colour.
-    return [
-        'strength' => ['Strength', 'M3 9v6m3-9v12m0-6h12m0-6v12m3-9v6'],
-        'energy'   => ['Energy', 'M13.5 2 4 14h7l-.5 8L20 10h-7z'],
-        'focus'    => ['Focus', 'M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4M12 9v6m-3-3h6'],
-        'recovery' => ['Recovery', 'M4 10a8 8 0 1 1 0 5m0-11v6h6'],
-    ];
-}
+const PA_PROFILE_FIELDS = [
+    'stage' => 'Series stage',
+    'positioning' => 'Product headline',
+    'benefits' => 'Benefits',
+];
 add_action('woocommerce_product_options_general_product_data', function () {
-    echo '<div class="options_group">';
-    foreach (pa_profile_metrics() as $key => [$label]) {
-        woocommerce_wp_select([
-            'id' => '_pa_' . $key,
-            'label' => "$label rating",
-            'options' => ['' => 'Hide meter', 1 => '1 / 5', 2 => '2 / 5', 3 => '3 / 5', 4 => '4 / 5', 5 => '5 / 5'],
-        ]);
+    foreach (PA_PROFILE_FIELDS as $key => $label) {
+        woocommerce_wp_text_input(['id'=>'_pa_'.$key, 'label'=>$label]);
     }
-    echo '</div>';
 });
 add_action('woocommerce_admin_process_product_object', function ($product) {
-    foreach (array_keys(pa_profile_metrics()) as $key) {
-        $meta = '_pa_' . $key;
-        if (!isset($_POST[$meta])) { continue; }
-        $rating = wp_unslash($_POST[$meta]);
-        if ($rating === '') {
-            $product->delete_meta_data($meta);
-        } elseif (is_string($rating) && in_array($rating, ['1','2','3','4','5'], true)) {
-            $product->update_meta_data($meta, (int)$rating);
+    foreach (PA_PROFILE_FIELDS as $key => $label) {
+        $meta = '_pa_'.$key;
+        if (isset($_POST[$meta]) && is_string($_POST[$meta])) {
+            $product->update_meta_data($meta, sanitize_text_field(wp_unslash($_POST[$meta])));
         }
     }
 });
 function pa_product_profile($product) {
-    $ratings = [];
-    foreach (pa_profile_metrics() as $key => [$label, $icon]) {
-        $value = (int)$product->get_meta('_pa_' . $key);
-        if ($value >= 1 && $value <= 5) { $ratings[] = [$label, $icon, $value]; }
+    $lines = [];
+    foreach (PA_PROFILE_FIELDS as $key => $label) {
+        $value = $product->get_meta('_pa_'.$key);
+        if ($value !== '') { $lines[] = '<span class="profile-'.$key.'">'.esc_html($value).'</span>'; }
     }
-    if (!$ratings) { return; }
-    ?>
-    <div class="product-profile" role="group" aria-label="<?php echo get_option('pa_checkout_review') ? 'Sample product ratings' : 'Product ratings'; ?>">
-    <?php foreach ($ratings as [$label, $icon, $value]): ?>
-        <div class="profile-meter" role="meter" aria-label="<?php echo esc_attr($label); ?>" aria-valuemin="0" aria-valuemax="5" aria-valuenow="<?php echo (int)$value; ?>" aria-valuetext="<?php echo esc_attr("$value out of 5"); ?>">
-            <span class="profile-label" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="<?php echo esc_attr($icon); ?>"></path></svg><?php echo esc_html($label); ?></span>
-            <span class="profile-scale" aria-hidden="true"><?php for ($i = 1; $i <= 5; $i++): ?><i<?php if ($i <= $value) echo ' class="filled"'; ?>></i><?php endfor; ?></span>
-            <span class="profile-value" aria-hidden="true"><?php echo (int)$value; ?><span> / 5</span></span>
-        </div>
-    <?php endforeach; ?></div>
-<?php }
+    if ($lines) { echo '<div class="product-profile">'.implode('', $lines).'</div>'; }
+}
+function pa_icon($key) {
+    $paths = [
+        'coins'=>'M16 6a7 3 0 1 1-14 0 7 3 0 1 1 14 0M2 6v8c0 1.6 3 3 6 3M2 10c0 1.6 3 3 6 3M16 6v2M22 16a6 6 0 1 1-12 0 6 6 0 1 1 12 0M16 14v4m-2-2h4',
+        'gift'=>'M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C2 8 5 0 9 3q2 1 3 5c10 0 7-8 3-5q-2 1-3 5',
+        'unlock'=>'M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2ZM7 10V7a5 5 0 0 1 10 0M12 14v3',
+        'ticket'=>'M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4zM16 5v2m0 4v2m0 4v2M6 12l2 2 4-4',
+        'bolt'=>'M14 2 4 14h7l-1 8 10-12h-7z',
+        'recover'=>'M3 11a9 9 0 1 1 2 7M3 5v6h6M8 14h2l2-5 2 7 1-2h2',
+        'formula'=>'M9 3h6m-5 0v7L4 20q0 1 1 1h14q1 0 1-1l-6-10V3M8 14h8',
+        'testing'=>'M5 21h15M7 18v3M3 15h10M8 4l4-2 4 9-4 2zM15 8a6 6 0 0 1 0 12',
+        'training'=>'M3 9v6m3-9v12m0-6h12m0-6v12m3-9v6',
+        'shield'=>'M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 11l3 3 5-5',
+        'delivery'=>'M4 17H2V5h12v12H8m6-9h4l4 5v4h-2m-4 0h-2M8 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0m12 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+        'order-help'=>'M3 14v-3a9 9 0 0 1 18 0v6q0 4-5 4h-4M3 12h4v6H3zM21 12h-4v6h4z',
+    ];
+    printf('<svg class="pa-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="%s"/></svg>', esc_attr($paths[$key]));
+}
 function pa_sample_note() {
     if (get_option('pa_checkout_review')) {
-        echo '<p class="sample-note">Product ratings, prices and stock levels are sample values.</p>';
+        echo '<p class="sample-note">Prices and stock levels are sample values.</p>';
     }
 }
 function pa_card($product) {
@@ -140,22 +134,32 @@ function pa_card($product) {
     </a></article>
 <?php }
 
-const PA_FOOTER_INTRO = 'Sports nutrition for the early starts, the last sets and the days between. Explore our pre-workout, whey protein and post-workout range.';
+const PA_FOOTER_INTRO = 'Founded by athletes, for athletes. Premium performance nutrition built on quality, transparency and accessibility.';
 function pa_footer_services() {
     return [
-        'delivery' => ['Singapore delivery', 'S$5 sample delivery. Allow two to four business days from dispatch.'],
-        'returns' => ['Returns & exchanges', 'Request a return within 14 days for an unopened tub.'],
-        'order-help' => ['Order support', 'Monday to Friday, 9am–6pm Singapore time. Have your order number ready.'],
+        'delivery'=>['Seamless delivery', 'Reliable islandwide delivery, bringing performance nutrition directly to your doorstep.'],
+        'returns'=>['Shop with confidence', 'Clear and transparent policies for a worry-free shopping experience.'],
+        'order-help'=>['Dedicated support', 'Personalised assistance for your product enquiries and orders.'],
     ];
+}
+function pa_footer_fields() {
+    $fields = [
+        'intro'=>['Brand introduction', PA_FOOTER_INTRO],
+        'experience'=>['Experience heading', 'The Precision Experience.'],
+        'commitment'=>['Experience introduction', 'Our commitment to excellence extends beyond nutrition.'],
+    ];
+    foreach (pa_footer_services() as $key => [$label, $default]) {
+        $fields[$key.'_title'] = [$label.' heading', $label];
+        $fields[$key] = [$label, $default];
+    }
+    return $fields;
+}
+function pa_footer_text($key) {
+    echo esc_html(get_theme_mod('pa_footer_'.$key, pa_footer_fields()[$key][1]));
 }
 add_action('customize_register', function ($customizer) {
     $customizer->add_section('pa_footer', ['title'=>'Footer']);
-    $customizer->add_setting('pa_footer_intro', [
-        'default'=>PA_FOOTER_INTRO,
-        'sanitize_callback'=>'sanitize_textarea_field',
-    ]);
-    $customizer->add_control('pa_footer_intro', ['section'=>'pa_footer','label'=>'Brand introduction','type'=>'textarea']);
-    foreach (pa_footer_services() as $key => [$label, $default]) {
+    foreach (pa_footer_fields() as $key => [$label, $default]) {
         $setting = 'pa_footer_' . $key;
         $customizer->add_setting($setting, ['default'=>$default, 'sanitize_callback'=>'sanitize_textarea_field']);
         $customizer->add_control($setting, ['section'=>'pa_footer','label'=>$label,'type'=>'textarea']);

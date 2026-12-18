@@ -9,25 +9,17 @@ if (!get_option('pa_review_market_sgd')) {
     update_option('woocommerce_default_country', 'SG');
     update_option('pa_review_market_sgd', 1);
 }
-if (!get_option('pa_review_strength_seeded')) {
-    foreach (['pre-xion'=>4, 'iso-flexion'=>3, 'pro-glyxion'=>2] as $slug=>$rating) {
-        $post = get_page_by_path($slug, OBJECT, 'product');
-        if ($post) { add_post_meta($post->ID, '_pa_strength', $rating, true); }
+$profiles = [
+    'pre-xion'=>['01 / IGNITE', 'Pre-Workout Performance', 'Energy. Focus. Intensity.'],
+    'iso-flexion'=>['02 / REBUILD', 'Precision Protein', 'Protein. Recovery. Muscle support.'],
+    'pro-glyxion'=>['03 / REPLENISH', 'Post-Workout Nutrition', 'Refuel. Recover. Repeat.'],
+];
+foreach ($profiles as $slug => $lines) {
+    $post = get_page_by_path($slug, OBJECT, 'product');
+    if (!$post) { continue; }
+    foreach (array_combine(array_keys(PA_PROFILE_FIELDS), $lines) as $key => $value) {
+        add_post_meta($post->ID, '_pa_'.$key, $value, true);
     }
-    update_option('pa_review_strength_seeded', 1);
-}
-if (!get_option('pa_review_profile_seeded')) {
-    $profiles = [
-        'pre-xion' => ['energy'=>5, 'focus'=>4, 'recovery'=>1],
-        'iso-flexion' => ['energy'=>2, 'focus'=>1, 'recovery'=>4],
-        'pro-glyxion' => ['energy'=>2, 'focus'=>2, 'recovery'=>5],
-    ];
-    foreach ($profiles as $slug=>$scores) {
-        $post = get_page_by_path($slug, OBJECT, 'product');
-        if (!$post) { continue; }
-        foreach ($scores as $key=>$score) { add_post_meta($post->ID, '_pa_' . $key, $score, true); }
-    }
-    update_option('pa_review_profile_seeded', 1);
 }
 if (!get_option('pa_club_registration_seeded')) {
     update_option('woocommerce_enable_myaccount_registration', 'yes');

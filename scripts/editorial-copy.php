@@ -11,9 +11,9 @@ return [
 <h3>Between sessions</h3>
 <p>ISO-FLEXION is our whey protein powder. Keep its product page handy when comparing the range, then check the pack for ingredients, allergens and preparation directions.</p>
 <h3>After training</h3>
-<p>PRO-GLYXION is the post-workout option. Its place in the lineup is easy to remember when you are unpacking your bag and setting up for the next day.</p>
+<p>GLY-XION is the post-workout option. Its place in the lineup is easy to remember when you are unpacking your bag and setting up for the next day.</p>
 <h2>Read the profile</h2>
-<p>Each product page brings the category, price, availability and four product meters into one view. Use the category to narrow your choice and the meters to compare the sample profiles. The review scores are illustrative. For ingredients and serving information, use the finished product label.</p>
+<p>Look for the orange stage above each product headline. The short line below it describes the product’s role in your routine. Check the pack for ingredients and serving information.</p>
 HTML
     ],
     'field-notes' => [
@@ -25,9 +25,9 @@ HTML
         'content' => <<<'HTML'
 <p>From a distance, the three tubs share the same orange stripe. Look closer and the category beneath the name gives you a quicker way to browse than trying to remember the spelling.</p>
 <h2>Find the category first</h2>
-<p><strong>PRE-XION</strong> is the pre-workout entry. <strong>ISO-FLEXION</strong> is the whey protein powder. <strong>PRO-GLYXION</strong> is the post-workout entry. If you already know which category you want, use the shop filter to see that part of the range.</p>
+<p><strong>PRE-XION</strong> is the pre-workout entry. <strong>ISO-FLEXION</strong> is the whey protein powder. <strong>GLY-XION</strong> is the post-workout entry. If you already know which category you want, use the shop filter to see that part of the range.</p>
 <h2>Compare two tubs</h2>
-<p>Open the two product pages side by side. Read the short introduction and product type first, then compare the profile and stock status. A sold-out product stays in the catalogue so you can still read about it.</p>
+<p>Compare the orange stages on the cards. PRE-XION starts the series with Ignite, ISO-FLEXION follows with Rebuild and GLY-XION closes it with Replenish. The line beneath each headline summarises the benefits.</p>
 <h2>Check the label</h2>
 <p>When the finished pack is in front of you, check the ingredients, allergen statement, serving directions and storage instructions. The concept artwork in this preview helps you identify the range. The client will supply the final label details before launch.</p>
 HTML
